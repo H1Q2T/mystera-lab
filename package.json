@@ -1,10 +1,11 @@
 {
   "name": "mystera-lab",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.9.0",
   "scripts": {
+    "start": "node project.cjs",
     "build": "node build.cjs",
-    "test": "node build.cjs && node tests/run.cjs"
+    "test": "node build.cjs && node tests/project.cjs && node tests/run.cjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100"

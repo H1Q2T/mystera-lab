@@ -18,6 +18,19 @@ for(let m of file.split('<script>')[0].matchAll(/<[^<>]+?\bid="([^"]+)"[^>]*>/g)
 nodes.pageBanner.style={};nodes.arena.style={};nodes.preset.selectedIndex=8;nodes.hz.value='60';nodes.speed.value='1';nodes.authority.value='model';nodes.sheet.value='tile16';
 let document={getElementById(id){assert(nodes[id],'missing '+id);return nodes[id]},createElement(k){return k==='canvas'?canv.createCanvas(32,32):new Item()},createTextNode(t){return t},querySelector(){return null}};
 let harness={window:{addEventListener(){}},console,document,Image:canv.Image,structuredClone,performance,requestAnimationFrame:()=>{},fs,assert};
-let code2=code.slice(0,code.lastIndexOf('boot().catch'))+'\n(async()=>{await boot();'+fs.readFileSync(process.argv[2]||'tests/new.js','utf8')+'})()';
+if(process.env.LAB_TEST_ORIGIN){
+ const base=process.env.LAB_TEST_ORIGIN;
+ harness.fetch=(url,options)=>fetch(base+url,{...options,headers:{...options.headers,Origin:base}})
+}
+let code2=code.slice(0,code.lastIndexOf('boot().catch'))+`
+(async()=>{
+ await boot();
+ if(startupFile){
+  const pinned=areaCopies.find(e=>e.key===startupFile);
+  assert(pinned);assert.equal(sceneName,pinned.data.sceneName);
+  console.log("PASS selected project startup map");
+  $('preset').selectedIndex=8;scenario(true)
+ }
+ ${fs.readFileSync(process.argv[2]||'tests/new.js','utf8')}
+})()`;
 vm.runInNewContext(code2,harness,{filename:'lab.js'}).catch(e=>{console.error(e.stack.slice(0,1300));process.exitCode=1})
-

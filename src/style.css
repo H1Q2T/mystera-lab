@@ -288,3 +288,8 @@ header{height:68px}header button{font-size:13px}.expertheader{display:flex;gap:6
 #world .areaDetail,.shelf{min-width:0}
 #world #areas{max-height:min(58vh,510px)}
 @media(max-width:650px){#world #areas{max-height:22vh}}
+#projectLabel{margin-left:10px;color:#a6e8cb}
+#mapFileName,#folderState{font:12px/1.5 Consolas,monospace;overflow-wrap:anywhere;max-width:100%;color:#9fcab9}
+#mapFileName{margin-top:5px}
+#folderState:empty{display:none}
+#world .mapActions{align-items:center}

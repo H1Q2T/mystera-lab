@@ -1,0 +1,13 @@
+assert(projectMode);
+window.localStorage={setItem(){}};
+openWorld();
+$('saveName').value='Persistent';$('saveKind').value='excel';keepArea();
+const e=areaCopies[0];
+assert(await e.writing);
+assert(projectFile(e).endsWith('.json'));
+assert.equal(picked,e);assert(!$('pinMap').hidden);
+await $('pinMap').onclick();
+assert.equal(startupFile,e.projectFile);
+await assert.rejects(projectWrite('snapshot',{file:e.projectFile,data:e.data}));
+await assert.rejects(projectWrite('startup',{file:'no-such-map.json'}));
+console.log('PASS real project mode writes a new snapshot, pins it and protects existing files');

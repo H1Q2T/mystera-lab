@@ -2,13 +2,19 @@
 
 A local simulator for testing movement, combat and map layouts using supplied client material. The page has no game server connection. Captures are labeled simulations. Keep this project private unless you have permission to redistribute the source and artwork.
 
+## Windows quick start
+
+Install Node.js 22 or later once. Open your local checkout of the private repository. Double-click **Start Lab.cmd**. It builds the standalone page, starts a local project session and opens your browser. Keep its window open while working. To produce just the standalone HTML, double-click **Build Lab.cmd**. It opens the dist folder when finished.
+
+**World maps → Save to project** writes the current layout to maps/. **Set startup** makes a selected snapshot open by default. In GitHub Desktop, commit the map files and maps/STARTUP, then push. If you're working from the source ZIP, extract it first. To push to the private repo, use a checkout with the private remote configured.
+
 ## Build and test
 
-Use Node.js 22 from the project directory.
+On other platforms run the following from the repository root and open the local address it prints.
 
-    npm run build
+    npm start
 
-Open dist/Mystera-Client-Lab.html directly in a browser. Building requires only Node. For the test suite, install the canvas dependency.
+For a standalone build, use npm run build or ./build.sh. Open dist/Mystera-Client-Lab.html directly in a browser. Building and serving require only Node. The standalone file embeds the maps as they were at build time. For tests, install the canvas dependency.
 
     npm install --ignore-scripts
     npm test
@@ -27,9 +33,7 @@ The tests use a mock DOM and native canvas. They exercise game logic and renderi
 
 World maps filters In-game captures, Excel plans, and Other practice maps and animation examples. Opening an import or creating a grid saves a snapshot. Use Save copy to preserve later edits or reclassify older files. Browser copies use IndexedDB with localStorage fallback. Older local saves remain readable at their original browser location.
 
-Link maps folder to a dedicated directory for separate JSON backups. Back up browser maps copies existing saves. Grant access again with Reconnect if needed. If a browser or path changes, link the same directory to read the files again. Browser deletion leaves disk copies intact. If directory access is unavailable, export JSON manually. PNG overrides remain separate.
-
-Every build embeds the JSON files directly under maps/ along with the seed layouts in maps/seeds/. Keep maps under private version control. The local page never pushes files to GitHub. See maps/README.md.
+In the standalone HTML, **Link maps folder** lets you keep local JSON backups. **Back up browser maps** exports existing saves. Reconnect after a move or browser change. In project mode the local launcher writes directly to maps/. See [the map guide](maps/README.md) for migration, startup and Crossroads updates. Committing and pushing are separate Git actions.
 
 Healing Rain and Intimidate work through walls. Frostbite ignores ordinary walls and stops across all three lanes before the first row containing active Firewall.
 

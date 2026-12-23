@@ -30,6 +30,12 @@ function vaultRequest(method,...args){
 }
 function addSnapshot(data,key,source){
  if(areaCopies.some(e=>e.key===key))return;
+ // Copies from a previous session can also be present in the new build.
+ if(source==='Browser'&&areaCopies.some(e=>e.source==='Included'&&e.key===snapshotName({key,name:data.sceneName})))return;
+ if(source==='Included'){
+  let old=areaCopies.findIndex(e=>e.source==='Browser'&&snapshotName(e)===key);
+  if(old>=0)areaCopies.splice(old,1)
+ }
  importState(data,true);
  areaCopies.unshift({data,key,name:data.sceneName||'Imported map',source})
 }
@@ -44,7 +50,7 @@ async function loadLibrary(){
    try{addSnapshot(data,key,'Browser')}catch{errors++}
   }
  }catch{errors++}
- if(rememberedFolder){
+ if(rememberedFolder&&!projectMode){
   try{
    if(await rememberedFolder.queryPermission({mode:'readwrite'})==='granted')await connectFolder(rememberedFolder);
    else{
@@ -63,7 +69,8 @@ function saveSnapshot(data){
   e.pending=true;
   vaultRequest('put',{key,data}).catch(()=>localCopy(e)).finally(()=>{e.pending=false})
  }else localCopy(e);
- if(mapFolder)writeSnapshot(mapFolder,e).catch(()=>folderNotice('Folder write failed. Export JSON to keep a backup.'));
+ if(projectMode)saveProjectMap(e);
+ else if(mapFolder)writeSnapshot(mapFolder,e).catch(()=>folderNotice('Folder write failed. Export JSON to keep a backup.'));
  return e
 }
 function localCopy(e){
@@ -78,12 +85,14 @@ function acceptImport(data){
  importState(data);
  const savedMap=structuredClone(exportState());
  saveSnapshot(savedMap);
- if(!areaCopies[0].temp)noteSave('Added to World maps · '+mapKinds[mapKind])
+ if(projectMode){
+  let entry=areaCopies[0];
+  entry.writing?.then(ok=>{if(ok&&sceneName===entry.name)noteSave('Saved to project · '+entry.name)})
+ }else if(!areaCopies[0].temp)noteSave('Added to World maps · '+mapKinds[mapKind])
 }
 function folderNotice(msg){$('folderState').textContent=msg}
 async function writeSnapshot(dir,e){
- let name=e.name.replace(/[^a-z0-9_-]+/gi,'-').slice(0,40);
- let file='lab-'+name+'-'+e.key.slice(vaultKey.length)+'.json';
+ let file=snapshotName(e);
  try{await dir.getFileHandle(file);throw Error('Already exists')}catch(err){if(err.name!=='NotFoundError')throw err}
  const handle=await dir.getFileHandle(file,{create:true});
  const stream=await handle.createWritable();

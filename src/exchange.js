@@ -23,8 +23,12 @@ function spawnOnMap(d){
  return d
 }
 function mergeCaptures(list){
- let a=list[0],d=transferBase(a.W,a.H,a.name),cells=new Map();
- d.mapKind="game";
+ let a=list[0],d=transferBase(a.W,a.H,a.name);
+ return spawnOnMap(Object.assign(d,captureLayers(list)))
+}
+function captureLayers(list){
+ let a=list[0],cells=new Map();
+ let d={W:a.W,H:a.H,partial:true,mapKind:'game',terrain:[],floors:[],stacks:[],blocks:[]};
  for(let z of list){
   mapCheck(z.format==='ml-map/1'&&z.W===a.W&&z.H===a.H&&z.name===a.name&&z.level===a.level,'Choose captures from one map and depth.');
   mapCheck(Array.isArray(z.cells)&&z.cells.length>0&&z.cells.length<=d.W*d.H,'Empty or oversized capture.');
@@ -41,7 +45,7 @@ function mergeCaptures(list){
   d.terrain.push([k,code]);if(code===99&&parts.length)d.stacks.push([k,parts])
  }
  d.partial=cells.size<d.W*d.H;
- return spawnOnMap(d)
+ return d
 }
 function exportGrid(){
  let rows=['ML-LAYERS-1,'+W+','+H+','+Number(partial),'x,y,brush,floor,blocked'];

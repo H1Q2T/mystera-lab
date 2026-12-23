@@ -8,7 +8,7 @@ function testlabel(t){console.log('PASS',t)}
 function eq(a,b){assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)))}
 assert.equal(Object.keys(art).length,237);draw('start');
 let [a,b]=ps;
-eq([W,H,terrain.size,wall.size],[50,50,936,527]);assert(block(11,41));assert(!block(24,29));
+eq([W,H,terrain.size,wall.size],[50,50,cross.cells.length,cross.cells.filter(c=>c[2]).length]);assert(block(11,41));assert(!block(24,29));
 assert.equal(weapon(a),482);eq(order(a).map(i=>rule(a,i).icon),[895,911,909,894,905,910]);eq(order(a).map(i=>rule(a,i).cd/1000),[2,5,10,25,60,60]);
 $('towerView').click();draw('towers');$('center').click();drawAtlas(true);testlabel('crossroads and six captured spell slots');
 function clickActor(t){

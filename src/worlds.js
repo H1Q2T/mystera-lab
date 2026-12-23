@@ -5,6 +5,17 @@ function setupName(i){
  let t=spellTakes[i-16];if(t)return spells[t.s][0]+' '+t.l+' · example';
  return (i===8?'Crossroads':i===4?'Galebrook · West base':i===5?'Galebrook · East base':$('preset').options?.[i]?.textContent)||'Practice'
 }
+function mapColor(floor,solid){
+ if(solid)return '#274839';
+ if(floor===325)return '#407792';
+ if(floor===21||floor===36)return '#77ac63';
+ if(floor===1||floor===2||floor===43)return '#b8b39a';
+ return '#c9975a'
+}
+function coverage(d){
+ const size=d.W*d.H,count=d.terrain.length;
+ return (100*count/size).toLocaleString('en',{maximumFractionDigits:3})+'% mapped · '+(size-count).toLocaleString()+' unknown'
+}
 function previewRegion(entry){
  let c=$('zonePreview'),g=c.getContext('2d'),d=entry.data,w=c.width,h=c.height;
  g.imageSmoothingEnabled=false;g.clearRect(0,0,w,h);
@@ -14,7 +25,7 @@ function previewRegion(entry){
  if(!d)return;
  let t=new Map(d.terrain),walls=new Set(d.blocks);
  let x0=0,y0=0,x1=d.W-1,y1=d.H-1;
- if(entry.i===8){x0=11;y0=15;x1=48;y1=42}
+ const floorByCell=new Map(d.floors);
  if(entry.i===4){x0=43;y0=321;x1=224;y1=398}
  let cols=x1-x0+1,rows=y1-y0+1,unit=Math.min((w-10)/cols,(h-10)/rows),dw=cols*unit,dh=rows*unit;
  let left=(w-dw)/2,top=(h-dh)/2;
@@ -26,7 +37,7 @@ function previewRegion(entry){
  }
  for(let [k,id] of t){
   let m=models.get(id),base=m?.base;
-  paintTile(k,shades[id]||(walls.has(k)?m?.parts?.length?'#274f38':'#4a6c58':base===21?'#61984f':base===10?'#aab0a6':'#9b955f'))
+  paintTile(k,id===99?mapColor(floorByCell.get(k),walls.has(k)):shades[id]||(walls.has(k)?m?.parts?.length?'#274f38':'#4a6c58':base===21?'#61984f':base===10?'#aab0a6':'#9b955f'))
  }
  for(let k of walls)if(!t.has(k))paintTile(k,'#677073');
  for(let p of d.players||[]){
@@ -35,7 +46,7 @@ function previewRegion(entry){
  }
 }
 function seedRegion(name){
- if(name==='Crossroads')return {name,i:8,data:{W:50,H:50,partial:true,terrain:cross,blocks:cross.filter(([,v])=>land[v-100].block).map(([k])=>k),players:[{x:24,y:29}]}};
+ if(name==='Crossroads')return {name,i:8,data:{...crossLayout,players:[{x:24,y:29},{x:28,y:29}]}};
  if(name==='Galebrook'){
   let data={W:500,H:500,terrain:[],blocks:[],players:[{x:82,y:342},{x:161,y:380}]};
   for(let j=0;j<78;j++)for(let x=0;x<182;x++){
@@ -46,18 +57,20 @@ function seedRegion(name){
  }
  return {name}
 }
+const crossLayout=captureLayers([cross]);
 const atlasEntries=regionList.map(seedRegion),blankEntry={name:'Custom map',custom:true};
 function describeArea(o){
  picked=o;let d=o.data,empty=!d&&!o.demo,seed=o.i!=null;
- $('zoneState').textContent=o.demo?'Practice setup':seed?'Partial map':o===previousMap?'Previous scene':empty?'New workspace':o.temp?'In this tab':o.source||'Saved copy';
+ $('zoneState').textContent=o.demo?'Practice setup':o.i===8?'Crossroads · '+coverage(d):seed?'Base plan':o===previousMap?'Previous scene':empty?'New workspace':o.temp?'In this tab':o.source||'Saved copy';
  $('zoneTitle').textContent=o.name;
  $('newRegion').hidden=!empty;$('openActions').hidden=empty;
  $('openZone').textContent=seed?'Open in lab':'Load copy';
  $('backupZone').hidden=seed;$('eastZone').hidden=o.i!==4;
- $('forgetZone').hidden=o.source!=='Browser';
+ $('forgetZone').hidden=o.source!=='Browser'||!!o.writing||!!projectFile(o);
+ showProjectOptions(o);
  $('emptyZone').hidden=!empty;$('zoneName').value=o.custom?'':o.name;
  $('emptyZone').textContent=o.demo?'': 'No terrain yet';
- $('zoneCaption').textContent=o.demo?(spellTakes[o.i-16]?.desc||'Open this practice setup to test movement and attacks.') :d?d.W+' × '+d.H+' grid · '+d.terrain.length.toLocaleString()+' tiles placed · '+new Set(d.blocks).size.toLocaleString()+' blocked. '+(o.i===8?'Captured area from (12, 16) to (47, 41).':o.i===4?'Detail of your Gale base plan. Both stairways are marked.':'Gold rings mark player positions.'):'Choose grid dimensions in tiles. The starting size is a suggestion. Use Edit map or add a background in Art & maps.';
+ $('zoneCaption').textContent=o.demo?(spellTakes[o.i-16]?.desc||'Open this practice setup to test movement and attacks.') :d?d.W+' × '+d.H+' grid · '+d.terrain.length.toLocaleString()+' tiles placed · '+new Set(d.blocks).size.toLocaleString()+' blocked. '+(o.i===8?'Gold rings mark the starting positions.':d.partial?coverage(d):o.i===4?'Detail of your Gale base plan. Both stairways are marked.':'Gold rings mark player positions.'):'Choose grid dimensions in tiles. The starting size is a suggestion. Use Edit map or add a background in Art & maps.';
  $('planBox').hidden=!!o.demo;
  previewRegion(o);
  for(let b of $('areas').children)if(b.entry){b.classList.toggle('chosen',b.entry===o);b.setAttribute('aria-pressed',String(b.entry===o))}
@@ -70,7 +83,12 @@ function fillAreas(want=picked){
   let h=document.createElement('h3');h.textContent=label;panel.append(h);
   for(let o of entries){
    let b=document.createElement('button'),n=document.createElement('span'),tag=document.createElement('small');
-   n.textContent=o.name;if(o.key?.startsWith(vaultKey))b.title=new Date(Number(o.key.slice(vaultKey.length).split('-')[0])).toLocaleString();tag.textContent=o.demo?(o.i>=16?'Spell':o.i>=9&&o.i!==15?'Attack':'Practice'):o.i!=null?'Partial':o.custom?'+':o.data?o.data.W+' × '+o.data.H:'Unmapped';
+   n.textContent=o.name;if(o.key?.startsWith(vaultKey))b.title=new Date(Number(o.key.slice(vaultKey.length).split('-')[0])).toLocaleString();tag.textContent=o.demo?(o.i>=16?'Spell':o.i>=9&&o.i!==15?'Attack':'Practice'):o.i===8?(100*o.data.terrain.length/(o.data.W*o.data.H)).toFixed(1)+'%':o.i!=null?'Base':o.custom?'+':o.data?o.data.W+' × '+o.data.H:'Unmapped';
+   const file=projectFile(o);
+   if(file){
+    tag.textContent=file===startupFile?'★ Startup':'Project';
+    b.title='maps/'+file
+   }else if(o===previousMap)tag.textContent='Previous';
    b.entry=o;b.append(n,tag);b.classList.toggle('known',o.i!=null);b.onclick=()=>describeArea(o);panel.append(b);visible.push(o)
   }
  }
@@ -86,7 +104,7 @@ function fillAreas(want=picked){
   if(kind==='test')entries.push(blankEntry,...demos);
   group(mapKinds[kind],entries)
  }
- if(['all','game'].includes(mapFilter))group('In-game · unmapped',atlasEntries.filter(o=>!o.data));
+ if(['all','game'].includes(mapFilter))group('In-game · unmapped',atlasEntries.filter(o=>!o.data&&!areaCopies.some(e=>e.name===o.name&&kindOf(e.data)==='game')));
  if(!visible.length){let b=document.createElement('button');b.textContent='Create “'+$('findArea').value.slice(0,45)+'”';b.onclick=()=>$('zoneName').focus?.();panel.append(b);describeArea(blankEntry);$('zoneName').value=$('findArea').value.trim().slice(0,60)}
  else describeArea(visible.includes(want)?want:visible.find(o=>o.i!=null&&o.i===want?.i)||visible[0])
 }
@@ -107,7 +125,7 @@ function keepArea(){
  data.mapKind=$('saveKind').value;
  let entry=saveSnapshot(data);
  mapFilter=data.mapKind;$('findArea').value='';fillAreas(entry);$('areas').scrollTop=0;
- if(!entry.temp)$('worldMsg').textContent=mapFolder?'Copy added. Check folder status below.':'Copy added to this browser. Link a folder to keep maps across releases.'
+ if(!entry.temp)$('worldMsg').textContent=projectMode?'This saves a new JSON file. Commit maps/ to include it in future versions.':mapFolder?'Copy added. Check folder status below.':'Copy added to this browser. Link a folder to keep maps across releases.'
 }
 function openRegion(entry,east=false){
  if(!entry?.data&&!entry?.demo)return;
@@ -133,10 +151,11 @@ function openWorld(){
  $('activeMap').textContent='Current · '+sceneName+' · '+W+' × '+H;
  $('findArea').value='';$('saveName').value=sceneName;
  $('saveKind').value=mapKind;mapFilter='all';
- $('worldMsg').textContent='Imports and new grids save automatically. Use Save copy after edits. Link a dedicated folder to keep JSON copies across versions.';
- $('world').showModal();fillAreas(areaCopies.find(o=>o.name===sceneName&&kindOf(o.data)===mapKind)||{i:activePreset===5?4:activePreset});$('areas').scrollTop=0
+ $('worldMsg').textContent=projectMode?'Imports and new grids save in maps/. Save to project after editing, then commit maps/.':'Imports and new grids save automatically. Use Save copy after edits. Link a dedicated folder to keep JSON copies across versions.';
+ $('world').showModal();fillAreas((activePreset===7&&areaCopies.find(o=>o.name===sceneName&&kindOf(o.data)===mapKind))||{i:activePreset===5?4:activePreset});$('areas').scrollTop=0
 }
 function bindWorld(){
+ bindProject();
  $('chooseMap').onclick=openWorld;
  $('relinkMaps').onclick=()=>connectFolder(rememberedFolder);$('linkMaps').onclick=()=>connectFolder();$('unlinkMaps').onclick=disconnectFolder;$('copyMaps').onclick=backupCopies;
  for(let k of ['all','game','excel','test'])$(k+'Maps').onclick=()=>{mapFilter=k;fillAreas();$('areas').scrollTop=0};

@@ -91,7 +91,7 @@ function drawBase(g,x,y,k,v,b){
  }
  if(!m)return false;
  Client.tileAt(g,'tile16',flipTile&&altTiles[m.base]!==undefined?altTiles[m.base]:m.base,i,j);
- if(v>=100&&v<1000||stacks.has(k))Client.edge(g,x,y);
+ if(v>=99&&v<1000||stacks.has(k))Client.edge(g,x,y);
  for(let [id,dx,dy,f] of m.parts)if(!stacks.has(k)&&!f&&inside(x+dx,y+dy)){
   if(gates.get(k)?.side){g.save();g.translate(i+16,j+16);g.rotate(Math.PI/2);signedTile(g,id,-16,-16);g.restore()}
   else signedTile(g,id,i+dx*32,j+dy*32)

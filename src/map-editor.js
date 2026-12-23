@@ -5,7 +5,7 @@ function option(id,v,t){let opt=document.createElement('option');opt.value=Strin
 for(let i=0;i<mapCodes.length;i++){option('kind',i,mapCodes[i]);option('brush',i,mapCodes[i])}
 option('brush',32,'Erase floor only');option('brush',30,'Block only');option('brush',31,'Unblock only');$('brush').value=1;$('kind').value=1;$('brush').onchange=()=>paintID=Number($('brush').value);
 function newWorld(i){
-partial=i===8;sceneName=setupName(i);
+partial=i===8&&crossLayout.partial;sceneName=setupName(i);
 W=i===8?50:i>=9?17:i>=4?500:17;H=i===8?50:i>=9?9:i>=4?500:9;terrain.clear();floors.clear();stacks.clear();historyMap=[];skins={};photo=null;pendingPhoto=null;$('align').hidden=true;$('applyPic').disabled=true;$('picstatus').textContent='';showBlocks=false;$('showBlocks').classList.remove('lit');
 if(i===4||i===5){for(let j=0;j<78;j++)for(let x=0;x<182;x++){
 let t=parseInt(planRows[j][x],32);if(!t)continue;let k=idOf(x+43,j+321);terrain.set(k,t);if(underGroup(t)>=0)floors.set(k,526);if(blockedCodes.has(t))wall.add(k)}
@@ -38,7 +38,7 @@ $('showBlocks').onclick=()=>{showBlocks=!showBlocks;$('showBlocks').classList.to
 function drawAtlas(all){
 let o=$('overview'),g=o.getContext('2d');mapBox=all?[0,0,W,H]:[38,316,192,88];let [x,y,w,h]=mapBox;let zoom=Math.max(1,Math.floor(560/Math.max(W,H)));o.width=all?W*zoom:768;o.height=all?H*zoom:352;
 let sx=o.width/w,sy=o.height/h;rect(g,partial?'#101b25':'#1f332d',0,0,o.width,o.height);
-for(let [k,v] of terrain)rect(g,shades[v]||(modelFor(v)?.label&&v<1000?"#dfa663":wall.has(k)?"#59635c":"#4d9763"),(k%W-x)*sx,(Math.floor(k/W)-y)*sy,sx,sy);
+for(let [k,v] of terrain)rect(g,v===99?mapColor(floors.get(k),wall.has(k)):shades[v]||(modelFor(v)?.label&&v<1000?"#dfa663":wall.has(k)?"#59635c":"#4d9763"),(k%W-x)*sx,(Math.floor(k/W)-y)*sy,sx,sy);
 for(let k of wall)if(!terrain.has(k))rect(g,'#9b9d92',(k%W-x)*sx,(Math.floor(k/W)-y)*sy,sx,sy);
 for(let p of ps)ring(g,col(p),(p.x-x+.5)*sx,(p.y-y+.5)*sy,all?3:6,2);
 g.lineWidth=2;g.strokeStyle='#ffeca7';g.strokeRect((camX-x-3)*sx,(camY-y-2)*sy,23*sx,13*sy);

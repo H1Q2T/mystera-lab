@@ -2,3 +2,5 @@ node_modules/
 dist/
 test-output/
 .DS_Store
+
+maps/.snapshot-*.tmp

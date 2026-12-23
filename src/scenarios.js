@@ -50,7 +50,8 @@ function replayTake(t){
 function makeScene(i){
  if(spellTakes[i-16]){setupTake(spellTakes[i-16]);return}
  if(i===8){
-  for(let [k,v] of cross){terrain.set(k,v);if(land[v-100].block)wall.add(k)}
+  terrain=new Map(crossLayout.terrain);wall=new Set(crossLayout.blocks);
+  floors=new Map(crossLayout.floors);stacks=new Map(structuredClone(crossLayout.stacks));
   Object.assign(ps[0],{x:24,y:29,face:1});Object.assign(ps[1],{x:28,y:29,face:3,auto:0});setWeapon(ps[0],482)
  }else if(i===15){
   let [p,q]=ps;Object.assign(p,{x:8,y:4,face:3});Object.assign(q,{x:6,y:3,face:1,auto:0});
@@ -67,13 +68,13 @@ function makeScene(i){
 }
 function showScene(){
  let i=activePreset,example=i>=9&&i<=14;
- $('sampleText').hidden=!example&&i!==15;$('again').hidden=!example;$('towerView').hidden=!partial||W!==50||H!==50;$('focusMap').hidden=!hasStairs();
+ $('sampleText').hidden=!example&&i!==15;$('again').hidden=!example;$('towerView').hidden=i!==8;$('focusMap').hidden=!hasStairs();
  if(customSetup&&isSample(i)){
   $('again').hidden=false;$('sampleText').hidden=false;
   $('sampleText').textContent='Custom setup. Replay shows the original cast. Reset returns to your edit.';return
  }
  if(spellTakes[i-16])return replayTake(spellTakes[i-16]);
- if(i===8)log(null,'Crossroads · Click Ember, press P to run and hold Space to shoot. Hatched ground is unobserved.');
+ if(i===8)log(null,'Crossroads · '+coverage({W,H,terrain:[...terrain]})+'. Click Ember, press P to run and hold Space to shoot.');
  if(i===15){
   $('sampleText').textContent='Range practice · Select Ember at 2.24 tiles. Press P, then hold Space. Select Rook at 5.83 tiles and switch to the bow with 1. Use 2 for the whip.';
   return

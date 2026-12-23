@@ -8,7 +8,7 @@ function testlabel(t){console.log('PASS',t)}
 function eq(a,b){assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)))}
 assert.equal(Object.keys(art).length,237);draw('start');
 let [a,b]=ps;
-let snap=JSON.parse(JSON.stringify(exportState()));importState(snap);assert.equal(terrain.size,936);assert.equal(weapon(player()),482);[a,b]=ps;
+let snap=JSON.parse(JSON.stringify(exportState()));importState(snap);assert.equal(terrain.size,cross.cells.length);assert.equal(weapon(player()),482);[a,b]=ps;
 assert.equal(traces.length,1);$('hit').click();assert.equal(b.hp,200);assert.equal(bagFor(a)[6].qty,99);Client.mark(b.id);$('hit').click();assert.equal(b.hp,176);assert.equal(bagFor(a)[6].qty,98);advance(70);draw('freebow');advance(1400);assert.equal(Client.fxState().length,0);
 wall.add(idOf(26,29));$('hit').click();assert.equal(b.hp,176);assert.equal(bagFor(a)[6].qty,98);wall.delete(idOf(26,29));Client.mark(null);a.face=0;$('hit').click();assert.equal(bagFor(a)[6].qty,98);Client.mark(b.id);a.face=1;bagFor(a)[6]=null;assert(!tryAttack(a));
 testlabel('bow ammo, range, empty lane and wall');

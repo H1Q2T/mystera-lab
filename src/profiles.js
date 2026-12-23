@@ -30,12 +30,26 @@ function fetchProfile(key){
  if(profileMemory.has(key))return profileMemory.get(key);
  try{return window.localStorage.getItem(key)}catch{return null}
 }
+// A saved roster can still carry the old, smaller Crossroads window.
+// Keep painted cells, loadouts and custom positions. Only fill unobserved cells.
+function extendCrossroads(data){
+ if(!data.partial||data.W!==cross.W||data.H!==cross.H)return;
+ let known=new Set(data.terrain.map(([k])=>k));
+ for(let key of ['terrain','floors','stacks','blocks']){
+  data[key]??=[];
+  for(let row of crossLayout[key]){
+   if(!known.has(key==='blocks'?row:row[0]))data[key].push(structuredClone(row))
+  }
+ }
+ data.partial=data.terrain.length<data.W*data.H
+}
 function loadProfile(i){
  let raw=fetchProfile(rosterPrefix+i);
  if(!raw)return false;
  try{
   let obj=JSON.parse(raw);
   if(obj.version!==1||!obj.data||!obj.data.players.some(p=>p.id===obj.chosen))return false;
+  if(i===8)extendCrossroads(obj.data);
   importState(obj.data,true);
   importState(obj.data,false,i,obj.chosen);
   if(i===15)$('showRange').checked=true;
@@ -91,7 +105,7 @@ function saveRoster(kind,p,before){
 }
 function startingControls(){
  $('reset').onclick=()=>{if(replayingOriginal&&loadProfile(activePreset))return;restore()};
- $('save').onclick=()=>{snapshot();persistStart();if(activePreset===7){let copy=structuredClone(exportState());try{importState(copy,true);saveSnapshot(copy)}catch{noteSave('Invalid map snapshot · check player positions')}}log(null,'Starting positions, stats, inventory and spell levels saved. '+$('saveState').textContent+'.')};
+ $('save').onclick=()=>{snapshot();persistStart();if(projectMode||activePreset===7){let copy=structuredClone(exportState());try{importState(copy,true);saveSnapshot(copy)}catch{noteSave('Invalid map snapshot · check player positions')}}log(null,'Starting positions, stats, inventory and spell levels saved. '+$('saveState').textContent+'.')};
  $('stock').onclick=()=>{
   let i=activePreset;
   if(i===7||!window.confirm('Restore the original players and map for this scenario? Your saved setup for this scenario will be cleared.'))return;
