@@ -11,3 +11,32 @@ assert.equal(startupFile,e.projectFile);
 await assert.rejects(projectWrite('snapshot',{file:e.projectFile,data:e.data}));
 await assert.rejects(projectWrite('startup',{file:'no-such-map.json'}));
 console.log('PASS real project mode writes a new snapshot, pins it and protects existing files');
+$('tune').click();
+function level(i,v){
+ $('spellSelect').value=i;$('rank').value=v;settings()
+}
+level(0,3);
+$('cficon').value='777';$('cffx').value='-451';$('cfcd').value='2387';
+await $('applyRule').onclick();
+assert.equal(Client.getButton(player(),0).spr,777);
+assert.equal(rule(player(),0).cd,2387);
+assert.match($('spriteSave').textContent,/Saved to config/);
+level(5,3);$('cffx').value='0';await $('applyRule').onclick();
+level(5,4);$('cficon').value='900';await $('applyRule').onclick();
+level(5,3);await $('defaultRule').onclick();
+assert.equal(activeProfile['5-3'],undefined);
+level(5,4);assert.equal(Number($('cficon').value),900);
+level(4,5);$('cffx').value='0';await $('applyRule').onclick();
+level(8,1);$('cficon').value=620;await $('applyRule').onclick();
+assert.equal(rule(player(),8).cd,1100);
+$('cfcd').value=900;await $('applyRule').onclick();
+assert.equal(rule(player(),8).cd,900);
+$('cfcd').value=750;await $('applyRule').onclick();
+assert.equal(rule(player(),8).cd,750);
+level(0,3);$('cficon').value='1024';await $('applyRule').onclick();
+assert.equal(Client.getButton(player(),0).spr,777);
+await assert.rejects(projectWrite('sprites',{key:'Dash 3',previous:null,value:{icon:123}}),/changed elsewhere/);
+await assert.rejects(projectWrite('sprites',{key:'Dash 4',previous:null,value:{icon:123}}));
+await assert.rejects(projectWrite('sprites',{key:'Dash 1',previous:null,value:{icon:123,cd:200}}));
+await assert.rejects(projectWrite('sprites',{key:'Dash 2',previous:null,value:{fx:-1024}}));
+console.log('PASS signed effect IDs, tier-specific edits and reset, range checks and stale save rejection');

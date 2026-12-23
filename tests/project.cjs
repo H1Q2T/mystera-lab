@@ -30,6 +30,8 @@ async function test(){
   assert(file.startsWith('lab-Persistent-'));
   const entry=JSON.parse(fs.readFileSync(path.join(temp,'maps',file)));
   assert.equal(entry.sceneName,'Persistent');assert.equal(entry.mapKind,'excel');
+  const saved=JSON.parse(fs.readFileSync(path.join(temp,'config/sprites.json')));
+  assert.deepEqual(saved,{'Dash 3':{icon:777,fx:-451},'Healing Rain 5':{fx:0},'Frostbite 4':{icon:900},'Strike 1':{icon:620}});
   const html=build(temp);
   assert(html.includes("connect-src 'none'"));assert(html.includes('const projectToken=null'));
   fs.writeFileSync(path.join(temp,'dist/Mystera-Client-Lab.html'),html);

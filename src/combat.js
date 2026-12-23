@@ -193,7 +193,13 @@ function getGearFields(p){for(let k of Object.keys(testRadii))p[k]=+$(k).value;p
 
 function strict(){return $('authority').value==='manual'}
 function order(p){return (p.order||[0,1,2,3,4,5,6,7]).filter(i=>p.lv[i]>0)}
-function rule(p,i){let v=p.lv[i]||1;let custom=activeProfile[i+'-'+v];if(custom)return i===5?{...custom,reach:frostReach(v)}:custom;let r=defaults(i,v);return i===8&&swingTime[weapon(p)]?{...r,cd:swingTime[weapon(p)]}:r}
+function rule(p,i){
+ let v=p.lv[i]||1,custom=activeProfile[i+'-'+v],r=custom||defaults(i,v);
+ if(i===5)return {...r,reach:frostReach(v)};
+ // An icon-only edit must leave the equipped weapon's attack interval intact.
+ if(i===8&&(!custom||r.weaponTiming)&&swingTime[weapon(p)])return {...r,cd:swingTime[weapon(p)]};
+ return r
+}
 function record(event,p,extra={}){
  let e={ms:clock,frame:simFrame,actor:p?.name,id:p?.id,event,x:p?.x,y:p?.y,dir:p?.face,...extra};
  traces.push(e);if(traces.length>10000)traces.splice(0,1000)

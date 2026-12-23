@@ -8,6 +8,7 @@
   "data.js",
   "combat.js",
   "input.js",
+  "calibration.js",
   "renderer.js",
   "structures.js",
   "scenarios.js",

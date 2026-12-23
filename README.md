@@ -29,6 +29,14 @@ The tests use a mock DOM and native canvas. They exercise game logic and renderi
 - Face a gate and press Space or tap Action. The player immediately occupies the doorway. The door returns when the tile is vacated. The team at placement represents the tribe. On maps without ownership records, the first player owns the gates. Press Save start to preserve a setup for replay, or export the map JSON to transfer it.
 - Bellows check for an adjacent bloomery to the north, east, south and west in that order. Action logs the linked bloomery and displays heat feedback. No smelting rates are assumed.
 
+## Spell sprites
+
+In **Start Lab.cmd** project mode, open **Calibrate**, select a spell and level, then choose its icon and effect. Click **Apply** and wait for the save confirmation. Commit and push `config/sprites.json`. Every subsequent build reads this file before creating the first hotbar. No map changes are required.
+
+**Default** clears only the selected spell level's override. The file records only IDs that differ from the built-in sprites. Item icons use IDs 0–1023. Effect IDs use positive values for items, negative values for terrain and zero for no effect. Sprite IDs apply to every player with that spell level. Weapon attack animations still follow the equipped weapon.
+
+Cooldown, damage, duration, frame count and other gameplay settings stay in the current session. Export rules to keep an entire experimental profile. Loading rules or arming a timeline alone does not write to the project. Apply each level you want to keep. In the standalone HTML, edits are session-only. Use **Load rules** in project mode to bring over an exported profile.
+
 ## Map library
 
 World maps filters In-game captures, Excel plans, and Other practice maps and animation examples. Opening an import or creating a grid saves a snapshot. Use Save copy to preserve later edits or reclassify older files. Browser copies use IndexedDB with localStorage fallback. Older local saves remain readable at their original browser location.

@@ -52,6 +52,7 @@ function renderIcons(){let g=$('sample').getContext('2d');g.clearRect(0,0,84,38)
 function listRanks(){let i=+$('spellSelect').value;$('rank').replaceChildren();for(let v=1;v<=spells[i][1];v++)option('rank',v,'Level '+v);$('rank').value=player().lv[i]||1;settings()}
 function fixRule(i,r){
  let q={};for(let [f,[min,max]] of Object.entries(fields)){let a=Number(r[f]);if(!Number.isFinite(a)||a<min||a>max||f!=='power'&&!Number.isInteger(a))throw Error('Check '+fields[f][2]);q[f]=a}
+ if(i===8&&r.weaponTiming===true&&q.cd===defaults(8,1).cd)q.weaponTiming=true;
  if((i===3||i===7)&&q.power>1||i===5&&q.power<1)throw Error('Check the power range.');return q
 }
 function chooseSprite(id){
@@ -74,12 +75,11 @@ function tune(){
  $('tune').onclick=()=>{play(false);listRanks();$('rules').showModal()};
  $('spellSelect').onchange=listRanks;$('rank').onchange=settings;
  $('cficon').oninput=$('cffx').oninput=renderIcons;
- $('applyRule').onclick=()=>{try{let i=+$('spellSelect').value,v=+$('rank').value,ruleIn={};for(let f of Object.keys(fields))ruleIn[f]=$('cf'+f).value;
- activeProfile[i+'-'+v]=fixRule(i,ruleIn);Client.reset();spellCards();refresh();settings();$('ruleLabel').textContent='Applied · active effects reset'}catch(e){$('ruleLabel').textContent=e.message}};
- $('defaultRule').onclick=()=>{delete activeProfile[$('spellSelect').value+'-'+$('rank').value];Client.reset();spellCards();refresh();settings()};
+ $('applyRule').onclick=()=>saveCalibration(false);
+ $('defaultRule').onclick=()=>saveCalibration(true);
  $('outRules').onclick=()=>download('Spell-Lab-Rules.json',{simulation:true,format:1,profile:activeProfile});
  $('inRules').onclick=()=>$('ruleFile').click();
- $('ruleFile').onchange=async e=>{try{let file=e.target.files[0];if(file.size>200000)throw Error();let m=JSON.parse(await file.text()),pr={};if(m.format!==1)throw Error();for(let [k,r] of Object.entries(m.profile)){if(!/^[0-8]-[1-5]$/.test(k)||+k[2]>spells[+k[0]][1])throw Error();pr[k]=fixRule(+k[0],r)}activeProfile=pr;Client.reset();spellCards();settings();refresh();$('ruleLabel').textContent='Loaded custom settings'}catch{$('ruleLabel').textContent='Invalid rules file.'}e.target.value=''};
+ $('ruleFile').onchange=async e=>{try{let file=e.target.files[0];if(file.size>200000)throw Error();let m=JSON.parse(await file.text()),pr={};if(m.format!==1)throw Error();for(let [k,r] of Object.entries(m.profile)){if(!/^[0-8]-[1-5]$/.test(k)||+k[2]>spells[+k[0]][1])throw Error();pr[k]=fixRule(+k[0],r)}activeProfile=pr;Client.reset();spellCards();settings();refresh();$('spriteSave').textContent='Rules loaded for this session.'+(projectMode?' Apply a level to save its sprites.':'');$('ruleLabel').textContent='Loaded custom settings'}catch{$('ruleLabel').textContent='Invalid rules file.'}e.target.value=''};
  $('trace').onclick=()=>download('Spell-Lab-Trace.json',{simulation:true,client:'5.1.2 fallback',map:sceneName,grid:[W,H],viewport:[740,416],units:'tiles, px, ms',buffColumns:['shell','slow','mute','windup'],sourceSHA256:'13bdc70ea4b88e84861787aaad8f1078322227f16e0bc67e31056e9349667b97',sampleColumns:['id','x','y','spriteX','spriteY','direction','pose','foot','hp'],authority:$('authority').value,hz:+$('hz').value,lag:+$('lag').value,profile:activeProfile,frame:simFrame,time:clock,players:ps,events:traces});
  $('frame').onclick=singleFrame;
  $('authority').onchange=()=>{play(false);$('lag').disabled=strict();endTrial();pending=[];showPending();$('showFX').checked=!strict();$('policy').textContent=strict()?'Manual • confirm or reject casts in the log. Bots and model damage are off.':'Model • server results and uncaptured outcomes are estimates.';log(null,strict()?'Manual response mode.':'Local model enabled.')};

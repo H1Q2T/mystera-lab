@@ -17,7 +17,7 @@ click(){this.onclick?.()}
 for(let m of file.split('<script>')[0].matchAll(/<[^<>]+?\bid="([^"]+)"[^>]*>/g)){let k=m[1],x=nodes[k]=new Item();x.value=m[0].match(/value="([^"]*)"/)?.[1]||'0';x.checked=m[0].includes(' checked');if(m[0].startsWith('<canvas'))nodes[k]=canv.createCanvas(+(m[0].match(/width="(\d+)"/)?.[1]||300),+(m[0].match(/height="(\d+)"/)?.[1]||150))}
 nodes.pageBanner.style={};nodes.arena.style={};nodes.preset.selectedIndex=8;nodes.hz.value='60';nodes.speed.value='1';nodes.authority.value='model';nodes.sheet.value='tile16';
 let document={getElementById(id){assert(nodes[id],'missing '+id);return nodes[id]},createElement(k){return k==='canvas'?canv.createCanvas(32,32):new Item()},createTextNode(t){return t},querySelector(){return null}};
-let harness={window:{addEventListener(){}},console,document,Image:canv.Image,structuredClone,performance,requestAnimationFrame:()=>{},fs,assert};
+let harness={tiers:require('../sprite-settings.cjs').tiers,stockTests:!['write-project.js','read-project.js'].includes(require('node:path').basename(process.argv[2]||'')),window:{addEventListener(){}},console,document,Image:canv.Image,structuredClone,performance,requestAnimationFrame:()=>{},fs,assert};
 if(process.env.LAB_TEST_ORIGIN){
  const base=process.env.LAB_TEST_ORIGIN;
  harness.fetch=(url,options)=>fetch(base+url,{...options,headers:{...options.headers,Origin:base}})
@@ -25,6 +25,16 @@ if(process.env.LAB_TEST_ORIGIN){
 let code2=code.slice(0,code.lastIndexOf('boot().catch'))+`
 (async()=>{
  await boot();
+ assert.equal(JSON.stringify(tiers),JSON.stringify(Object.fromEntries(spells.map(([name,max])=>[name,max]))));
+ for(let [i,[name,max]] of spells.entries())for(let v=1;v<=max;v++){
+  const saved=savedSprites[spriteKey(i,v)];
+  if(saved)for(let [field,id] of Object.entries(saved))assert.equal(activeProfile[i+'-'+v][field],id)
+ }
+ if(stockTests&&Object.keys(savedSprites).length){
+  // The original animation fixtures assert the stock IDs. Exercise the
+  // committed settings above, then isolate the reference data for these tests.
+  activeProfile={};Client.reset();spellCards()
+ }
  if(startupFile){
   const pinned=areaCopies.find(e=>e.key===startupFile);
   assert(pinned);assert.equal(sceneName,pinned.data.sceneName);

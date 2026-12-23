@@ -4,3 +4,4 @@ test-output/
 .DS_Store
 
 maps/.snapshot-*.tmp
+config/.sprites-*.tmp

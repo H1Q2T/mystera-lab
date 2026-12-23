@@ -1,4 +1,5 @@
-// Local project mode. Only this process writes to maps/. No Git commands or credentials.
+// Local project mode. No Git commands or credentials.
+const {updateSprites}=require('./sprite-settings.cjs');
 const fs=require('node:fs');
 const http=require('node:http');
 const path=require('node:path');
@@ -20,16 +21,22 @@ function start(port=4178,root=__dirname){
   if(req.headers.host!==host)return reply(403,'Local access only.');
   try{
    if(req.method==='GET'&&req.url==='/')return reply(200,build(root,token),'text/html');
-   if(req.method!=='POST'||!['/snapshot','/startup'].includes(req.url))return reply(404,'Unknown route.');
+   if(req.method!=='POST'||!['/snapshot','/startup','/sprites'].includes(req.url))return reply(404,'Unknown route.');
    if(req.headers.origin!=='http://'+host||req.headers['x-lab-project']!==token||
       req.headers['content-type']!=='application/json')return reply(403,'Reload the lab and try again.');
    let length=0,chunks=[];
    for await(const chunk of req){
     length+=chunk.length;
+    if(req.url==='/sprites'&&length>4096)return reply(413,'Sprite settings too large.');
     if(length>MAX)return reply(413,'Map exceeds 64 MB.');
     chunks.push(chunk)
    }
-   const {file,data}=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+   const input=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+   if(req.url==='/sprites'){
+    updateSprites(root,input);
+    return reply(200,'Saved')
+   }
+   const {file,data}=input;
    if(typeof file!=='string')return reply(400,'Missing map name.');
    const startup=req.url==='/startup';
    if(startup){
@@ -47,6 +54,8 @@ function start(port=4178,root=__dirname){
    }finally{fs.rmSync(temp,{force:true})}
    reply(200,'Saved')
   }catch(err){
+   if(err.code==='STALE_SPRITES')return reply(409,err.message);
+   if(req.url==='/sprites')return reply(400,'Could not save config/sprites.json. Check the IDs and project permissions.');
    if(err.code==='EEXIST')return reply(409,'Snapshot exists. Save a new copy.');
    reply(400,req.method==='GET'?err.message:'Could not write the map. Check project permissions.')
   }
