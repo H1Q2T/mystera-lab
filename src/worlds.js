@@ -110,7 +110,7 @@ function openRegion(entry,east=false){
 function startRegion(){
  let name=$('zoneName').value.trim().slice(0,60),w=+$('zoneW').value,h=+$('zoneH').value;
  if(!name||!Number.isInteger(w)||!Number.isInteger(h)||w<17||w>500||h<9||h>500){$('worldMsg').textContent='Enter a name, a width of 17–500 and a height of 9–500.';return}
- let d=structuredClone(exportState());Object.assign(d,{W:w,H:h,gates:[],terrain:[],blocks:[],partial:false,sceneName:name,assign:{}});
+ let d=structuredClone(exportState());Object.assign(d,{W:w,H:h,floors:[],stacks:[],gates:[],terrain:[],blocks:[],partial:false,sceneName:name,assign:{}});
  d.players.forEach((p,i)=>{p.x=Math.floor(w/2)+(i%2?2:-2);p.y=Math.floor(h/2)+[0,-2,2][Math.floor(i/2)];p.hp=p.max;p.auto=0;p.lockOn=null});
  openRegion({name,data:d});
  if(!$('world').open)editing(true)

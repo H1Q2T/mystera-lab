@@ -20,8 +20,23 @@ The tests use a mock DOM and native canvas. They exercise game logic and renderi
 - V switches between Lab and Game. F2 or Menu opens Game controls. K toggles recording in Game.
 - Character opens player settings. The hammer opens recipes with existing lab item and placement actions. Click the chat icon or press C to cycle channels. Enter opens local chat. Channels are visual and do not send messages.
 - Use Edit map to place a door, gate, bed, training dummy, bloomery or bellows. Leave editing before testing Action. Hold the D-pad to move during play. When paused, tap for one movement request.
-- Face a gate and press Space or tap Action. Use it again to close. The team at placement represents the tribe. On maps without ownership records, the first player owns the gates. Press Save start to preserve a setup for replay, or export the map JSON to transfer it.
+- Face a gate and press Space or tap Action. The player immediately occupies the doorway. The door returns when the tile is vacated. The team at placement represents the tribe. On maps without ownership records, the first player owns the gates. Press Save start to preserve a setup for replay, or export the map JSON to transfer it.
 - Bellows check for an adjacent bloomery to the north, east, south and west in that order. Action logs the linked bloomery and displays heat feedback. No smelting rates are assumed.
+
+## Transferring a map
+
+1. After entering a map in the supplied web client, open Chrome DevTools → Sources → Snippets. Create a snippet, paste the contents of tools/Mystera-Map-Capture.js and run it with Ctrl+Enter. Review the short script before running it.
+2. Walk normally. The coverage panel counts unique cells in the loaded map window. Green marks walkable cells, ochre marks blocked cells, and dark areas are unknown. Revisited cells update in place. Save JSON before leaving or reloading. The collector pauses on a zone or depth change. Close and run it again to begin another zone.
+3. In the lab open World maps → Map transfer. Select JSON files or paste a capture and click Read paste. Review the dimensions and coverage before choosing Open map. When combining captures use the same server, map and instance. Later files win on overlap. Server identity is not collected. Unknown cells remain blocked.
+4. Save the result with Export lab JSON. This preserves floors, object artwork, collision, gate ownership, lab players and their loadouts. Export layered CSV writes spreadsheet-friendly coordinates, brush codes, floor sprite IDs and collision. It omits custom sprite stacks, player data and gate metadata.
+
+The capture is local and passive. It reads the current client map window and never sends game commands. It records numeric floor and object artwork, offsets and blocking state. It does not collect accounts, chat, players or credentials. Capture depends on the map globals in the supplied client. Animated object layers are flattened, and tints, transparency and ownership are not recoverable from the numeric format. Test a small area first. Maps must be 17–500 columns and 9–500 rows.
+
+## Planners
+
+Select an unencrypted .xlsx workbook in Map transfer, then choose a worksheet. CSV, TSV and pasted tab-separated grids are also accepted. Include coordinate headers and the legend below the grid. A bare grid uses Gale codes. Blank cells default to grass. The Gale 500×500 layout starts at B2. Floor categories are read by label, including the values at AI507–AI509. The 100×100 UW legend is detected using L106 and L107. Unlabeled code 9 is a placeholder, and “hole” uses the stairs marker. Some icons are estimates, identified in the preview. The importer reads cached cell values and does not evaluate formulas or macros.
+
+Paint floors and structures in either order. The first erase reveals the floor, the second clears it. Erase floor only keeps the structure. Stone uses terrain 1 and wood uses terrain 526. Vertical wall seams use provisional item sprites 931 and 916.
 
 ## Implementation notes
 
@@ -32,7 +47,7 @@ The builder joins the files listed in src/order.json in order, preserving shared
 - src/map-editor.js, src/profiles.js and src/worlds.js handle maps and persistence.
 - src/combat.js and src/effects.js handle the combat model and particle effects.
 
-The bed uses items 958, 974 and 990. The dummy uses terrain 258 and 274. Only the anchor tile blocks movement. Sprite stacking, gate frames, opening axis, manual closing and furnace linkage are inferred and need comparison with in-game captures. Exact screenshot parity has not been established.
+The bed uses items 958, 974 and 990. The dummy uses terrain 258 and 274. Only the anchor tile blocks movement. Sprite stacking, gate frames, opening axis, closing timing and furnace linkage are inferred and need comparison with in-game captures. Exact screenshot parity has not been established.
 
 ## Version control
 

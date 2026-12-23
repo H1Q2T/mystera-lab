@@ -1,7 +1,7 @@
 async function boot(){
  const pictures=@@sprites@@;
  await Promise.all(Object.entries(pictures).map(([n,b])=>new Promise((yes,no)=>{let image=new Image();image.onload=()=>{embedded[n.split('/').pop().slice(0,-4)]=image;yes()};image.onerror=()=>no(Error(n));image.src='data:image/png;base64,'+b})));
- art={...embedded};Client.assets();tune();setupExtra();trialControls();installHUD();bindViews();mountVideo();bindPage();bindWorld();loadInitial();info();render(performance.now());
+ art={...embedded};Client.assets();tune();setupExtra();trialControls();installHUD();bindViews();mountVideo();bindPage();bindWorld();bindExchange();loadInitial();info();render(performance.now());
  $('app').removeAttribute('inert');$('headBar').removeAttribute('inert');$('ready').hidden=true;last=performance.now();requestAnimationFrame(frame)
 }
 function frame(time){

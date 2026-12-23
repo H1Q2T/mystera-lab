@@ -30,8 +30,11 @@ function linkAt(k,id){
  return null
 }
 function structureAt(k,v){
+ if(stacks.has(k))return {base:floors.get(k)??21,parts:stacks.get(k),label:'Captured'};
  let m=modelFor(v),id=spriteFor(v),gate=gates.get(k);
+ if(floors.has(k))m={...(m||{parts:[],label:mapCodes[v]||'Ground'}),base:floors.get(k)};
  if(!m)return m;
+ if(gate?.open)return {...m,parts:[],label:m.label+' · Open'};
  if(gate&&gateSprites.has(id)){
   let frame=gateSprites.get(id)[+gate.side+2*gate.open];
   return {...m,parts:[[frame,0,0,0]],label:m.label+(gate.open?' · Open':' · Closed')+' · Owner '+gate.owner+' · Team '+(gate.tribe+1)}
@@ -49,9 +52,9 @@ function useStructure(p){
  let k=idOf(x,y),gate=gates.get(k);
  if(gate){
   if(gate.owner!==p.id&&gate.tribe!==p.team){log(p,'cannot open this gate.');return true}
-  if(gate.open&&on(x,y)){log(p,'cannot close an occupied gate.');return true}
-  gate.open=!gate.open;
-  if(gate.open){gate.side=!!dx;wall.delete(k)}else wall.add(k);
+  if(on(x,y)||fire.some(f=>f.x===x&&f.y===y)){log(p,'doorway occupied.');return true}
+  gate.open=true;gate.side=!!dx;wall.delete(k);
+  p.x=x;p.y=y;p.walk=0;p.goal=null;Client.sync(p);closeVacated();
   groundCache={};
   record('gate',p,{x,y,...gate});log(p,gate.open?'opened the gate.':'closed the gate.');
   return true
@@ -78,7 +81,7 @@ function cellLabel(k){
  let v=terrain.get(k)||0,m=structureAt(k,v);
  if(!m)return mapCodes[v]||'Ground';
  let obj=m.parts.map(a=>a[0]).join(' / ');
- return (m.label||'Ground #'+m.base)+(obj?' · '+obj:'')
+ return (m.label||'Ground')+' · floor #'+m.base+(obj?' · '+obj:'')
 }
 function signedTile(g,id,x,y){Client.tileAt(g,id<0?'tile16':'item16',Math.abs(id),x,y)}
 function drawBase(g,x,y,k,v,b){
@@ -88,11 +91,12 @@ function drawBase(g,x,y,k,v,b){
  }
  if(!m)return false;
  Client.tileAt(g,'tile16',flipTile&&altTiles[m.base]!==undefined?altTiles[m.base]:m.base,i,j);
- if(v>=100&&v<1000)Client.edge(g,x,y);
- for(let [id,dx,dy,f] of m.parts)if(!f){
+ if(v>=100&&v<1000||stacks.has(k))Client.edge(g,x,y);
+ for(let [id,dx,dy,f] of m.parts)if(!stacks.has(k)&&!f&&inside(x+dx,y+dy)){
   if(gates.get(k)?.side){g.save();g.translate(i+16,j+16);g.rotate(Math.PI/2);signedTile(g,id,-16,-16);g.restore()}
   else signedTile(g,id,i+dx*32,j+dy*32)
  }
+ wallJoin(g,x,y,k,v);
  if(showBlocks&&b)rect(g,'#ed5b5e78',i,j,31,31);
  if(editWalls){g.strokeStyle='#fef3ce44';g.lineWidth=1;g.strokeRect(i+.5,j+.5,31,31)}
  return true

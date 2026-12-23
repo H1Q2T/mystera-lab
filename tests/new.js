@@ -5,16 +5,18 @@ function tap(x,y){assert(Client.hudDown(x,y));assert(Client.hudUp(x,y))}
 function press(){Client.key(' ',true);tick();Client.key(' ',false);tick()}
 p.face=1;let x=p.x+1,y=p.y,k=idOf(x,y);
 place(x,y,4);assert(block(x,y,p));press();assert(!block(x,y,p));assert(gates.get(k).side);
-press();assert(block(x,y,p));
+assert.equal(p.x,x);assert.equal(Client.actor(p.id).fromx,x);assert.equal(structureAt(k,4).parts.length,0);
+function leave(){p.x=x-1;p.y=y;p.face=1;Client.sync(p);tick();assert(block(x,y,p))}
+leave();assert(gates.get(k).side);
 let owner=p.id;gates.get(k).owner=q.id;p.team=1;press();assert(block(x,y,p));
-p.team=0;press();assert(!block(x,y,p));press();gates.get(k).owner=owner;p.team=1;
+p.team=0;press();assert(!block(x,y,p));leave();gates.get(k).owner=owner;p.team=1;
 tap(620,337);assert(!block(x,y,p));
-console.log('PASS Action button, Space, ownership, team permission, denied access');
+console.log('PASS instantaneous entry, hidden gate, owner, tribe and denied access');
 let json=JSON.parse(JSON.stringify(exportState()));importState(json);assert(gates.get(k).side&&gates.get(k).open);
-place(x,y,0);assert(!gates.has(k));$('undo').click();assert(gates.get(k).open);
+p=player();leave();place(x,y,0);assert(!gates.has(k));$('undo').click();assert(gates.has(k)&&!gates.get(k).open);
 json.gates[0][1].owner=-4;assert.throws(()=>importState(json,true));
 console.log('PASS gate map round trip, validation and undo');
-p=player();p.x=x;p.y=y+1;p.face=0;Client.sync(p);press();press();assert(!gates.get(k).side);
+p.x=x;p.y=y+1;p.face=0;Client.sync(p);press();assert(!gates.get(k).side);assert.equal(p.y,y);
 place(5,4,13);place(9,4,11);place(6,6,10);place(7,6,9);place(8,6,10);
 assert.equal(linkAt(idOf(6,6),817),idOf(7,6));assert.equal(structureAt(idOf(8,6),10).parts[0][0],818);
 assert.equal(modelFor(11).parts.length,2);assert.equal(modelFor(13).parts.length,3);

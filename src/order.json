@@ -1,5 +1,6 @@
 [
   "simulation.js",
+  "layers.js",
   "map-editor.js",
   "client.js",
   "hud.js",
@@ -15,5 +16,7 @@
   "boot.js",
   "capture.js",
   "page.js",
+  "exchange.js",
+  "planner.js",
   "worlds.js"
 ]

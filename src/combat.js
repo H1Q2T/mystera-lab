@@ -245,7 +245,7 @@ function tick(){
  for(let p of ps){if(!p.hp||p===player()&&Client.held())continue;
  if(p.goal&&clock>=p.walk){let d=route(p,...p.goal,0);if(d>=0)walk(p,d);else p.goal=null}
  if(!strict()&&p.auto&&!pending.some(a=>a.id===p.id)&&!p.goal&&clock>=p.next){p.next=clock+450;bot(p)}}
- Client.frameTick();
+ Client.frameTick();closeVacated();
  if($('frames').checked){let reachable=attackCells(player());let states=ps.map(q=>{let e=Client.actor(q.id);return [q.id,q.x,q.y,e.spr.x,e.spr.y,e.dir,e.frame,e.foot,q.hp]});record('sample',player(),{...Client.state(),players:states,effects:Client.fxState(),weapon:weapon(player()),camera:Client.cameraPos(),
   combat:ps.map(p=>({id:p.id,hp:p.hp,myst:p.myst,weapon:weapon(p),target:p.lockOn,remaining:p.cd.map(c=>Math.max(0,c-clock)),buffs:[p.shell,p.slow,p.mute,p.wind].map(c=>Math.max(0,c-clock))})),
   walls:fire.map(f=>[f.x,f.y,f.end-clock]),canHit:ps.filter(q=>q!==player()&&q.hp&&q.team!==player().team&&reachable.some(([x,y])=>x===q.x&&y===q.y)).map(q=>q.id)})}

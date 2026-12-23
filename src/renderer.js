@@ -1,4 +1,4 @@
-function terrainSprite(k){let v=terrain.get(k)||0,m=modelFor(v);if(m)return m.base;if(missing(k))return 0;if(!v&&wall.has(k)&&W===17)return layoutSheet[1];return furniture.has(v)?v===24||v===22?10:21:assign[v]?.[0]==='tile16'?assign[v][1]:layoutSheet[v]}
+function terrainSprite(k){if(floors.has(k))return floors.get(k);let v=terrain.get(k)||0,m=modelFor(v);if(m)return m.base;if(missing(k))return 0;if(!v&&wall.has(k)&&W===17)return layoutSheet[1];return furniture.has(v)?v===24||v===22?10:21:assign[v]?.[0]==='tile16'?assign[v][1]:layoutSheet[v]}
 function ground(g,x,y){
  let k=idOf(x,y),v=terrain.get(k)||0,b=wall.has(k),i=x*32,j=y*32;
  if(!inside(x,y)){rect(g,'#000',i,j,32,32);Client.tileAt(g,'tile16',16,i,j);return}
@@ -20,12 +20,16 @@ function paintGround(g,xx,yy){
  if(editWalls||groundCache.key!==key||groundCache.map!==terrain||groundCache.photo!==photo||groundCache.art!==art.tile16||groundCache.item!==art.item16){
   let b=bg.getContext('2d');b.imageSmoothingEnabled=false;b.clearRect(0,0,bg.width,bg.height);b.save();b.translate(-xx*32,-yy*32);
   for(let y=yy;y<yy+14;y++)for(let x=xx;x<xx+25;x++)ground(b,x,y);
+  // Composite captured parts after all background tiles, including offsets to the east and south.
+  if(stacks.size)for(let y=Math.max(0,yy-5);y<Math.min(H,yy+19);y++)for(let x=Math.max(0,xx-5);x<Math.min(W,xx+30);x++){
+   for(let [id,dx,dy,front] of stacks.get(idOf(x,y))||[])if(!front&&inside(x+dx,y+dy))signedTile(b,id,(x+dx)*32,(y+dy)*32)
+  }
   b.restore();groundCache={key,map:terrain,photo,art:art.tile16,item:art.item16}
  }
  g.drawImage(bg,xx*32,yy*32)
 }
 function render(time){
- camera();preview(time);let g=ctx;g.imageSmoothingEnabled=false;g.fillStyle='#192334';g.fillRect(0,0,740,416);let [dx,dy]=Client.cameraPos(),xx=Math.floor(-dx/32),yy=Math.floor(-dy/32);g.save();g.translate(dx,dy);
+ closeVacated();camera();preview(time);let g=ctx;g.imageSmoothingEnabled=false;g.fillStyle='#192334';g.fillRect(0,0,740,416);let [dx,dy]=Client.cameraPos(),xx=Math.floor(-dx/32),yy=Math.floor(-dy/32);g.save();g.translate(dx,dy);
  paintGround(g,xx,yy);
  if(!$('showFX').checked||$('inspect').checked)for(let f of fire)rect(g,'#e9693766',f.x*T,f.y*T,32,32);
  let p=player();drawReach(g,p);if(hover>=0&&p.hp&&$('inspect').checked)for(let [x,y] of area(p,hover)){rect(g,spells[hover][4]+'42',x*T,y*T,31,31)}
