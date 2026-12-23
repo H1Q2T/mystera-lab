@@ -5,7 +5,7 @@ function noteSave(label){
  $('stock').hidden=activePreset===7||!label;
 }
 function savedProfile(){
- let data={v:2,simulation:true,sceneName,partial,W,H,assign:saved.assign||{},skins:savedSkins,
+ let data={v:2,simulation:true,mapKind,sceneName,partial,W,H,assign:saved.assign||{},skins:savedSkins,
   floors:[...saved.floors],stacks:[...saved.stacks],gates:[...saved.gates],terrain:[...saved.terrain],blocks:[...saved.wall],players:saved.ps.map(q=>({...q,bag:savedBag[q.id]}))};
  return {version:1,chosen:saved.chosen,data}
 }
@@ -91,7 +91,7 @@ function saveRoster(kind,p,before){
 }
 function startingControls(){
  $('reset').onclick=()=>{if(replayingOriginal&&loadProfile(activePreset))return;restore()};
- $('save').onclick=()=>{snapshot();persistStart();log(null,'Starting positions, stats, inventory and spell levels saved. '+$('saveState').textContent+'.')};
+ $('save').onclick=()=>{snapshot();persistStart();if(activePreset===7){let copy=structuredClone(exportState());try{importState(copy,true);saveSnapshot(copy)}catch{noteSave('Invalid map snapshot · check player positions')}}log(null,'Starting positions, stats, inventory and spell levels saved. '+$('saveState').textContent+'.')};
  $('stock').onclick=()=>{
   let i=activePreset;
   if(i===7||!window.confirm('Restore the original players and map for this scenario? Your saved setup for this scenario will be cleared.'))return;

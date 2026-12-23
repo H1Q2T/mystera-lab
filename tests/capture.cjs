@@ -6,7 +6,7 @@ for(let i=0;i<36;i++)for(let j=0;j<26;j++){
 }
 window.map_index[10002]={block:true,o:[{x:1,y:2,build:'990,n,974f,n,958f'}]};
 let document={body:{append(){}},getElementById(){},createElement(){const node={style:{},getContext:()=>({fillRect(){}}),append(){}};els.push(node);return node}};
-vm.runInNewContext(fs.readFileSync('tools/Mystera-Map-Capture.js','utf8'),{window,document,setInterval:f=>scan=f,navigator:{clipboard:{writeText:s=>payload=JSON.parse(s)}}});
+vm.runInNewContext(fs.readFileSync('tools/Mystera-Map-Capture.js','utf8'),{Map:null,window,document,setInterval:f=>scan=f,navigator:{clipboard:{writeText:s=>payload=JSON.parse(s)}}});
 function copy(){els.find(n=>n.textContent==='Copy JSON').onclick()}
 scan();copy();assert.equal(payload.cells.length,936);
 assert.deepEqual(payload.cells[0],[101,526,1,[[990,0,0,0],[974,0,-1,1],[958,0,-2,1]]]);

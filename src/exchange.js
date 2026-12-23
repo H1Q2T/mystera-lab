@@ -1,7 +1,7 @@
 function mapCheck(ok,message='Invalid map data'){if(!ok)throw Error(message)}
 function transferBase(W,H,name){
  mapCheck(Number.isInteger(W)&&Number.isInteger(H)&&W>=17&&H>=9&&W<=500&&H<=500,'Supported size is 17×9 through 500×500.');
- return {...structuredClone(exportState()),W,H,sceneName:String(name||'Imported').trim().slice(0,60),partial:false,
+ return {...structuredClone(exportState()),W,H,mapKind:"excel",sceneName:String(name||'Imported').trim().slice(0,60),partial:false,
   floors:[],terrain:[],stacks:[],blocks:[],assign:{},gates:[]}
 }
 function spawnOnMap(d){
@@ -24,6 +24,7 @@ function spawnOnMap(d){
 }
 function mergeCaptures(list){
  let a=list[0],d=transferBase(a.W,a.H,a.name),cells=new Map();
+ d.mapKind="game";
  for(let z of list){
   mapCheck(z.format==='ml-map/1'&&z.W===a.W&&z.H===a.H&&z.name===a.name&&z.level===a.level,'Choose captures from one map and depth.');
   mapCheck(Array.isArray(z.cells)&&z.cells.length>0&&z.cells.length<=d.W*d.H,'Empty or oversized capture.');
@@ -98,7 +99,7 @@ function bindExchange(){
  $('acceptMap').onclick=()=>{
   if(!candidate)return;
   let old=structuredClone(exportState());
-  try{importState(candidate);previousMap={name:old.sceneName,data:old};$('exchange').close();$('world').close();focusArena()}catch(e){say(e.message)}
+  try{acceptImport(candidate);previousMap={name:old.sceneName,data:old};$('exchange').close();$('world').close();focusArena()}catch(e){say(e.message)}
  };
  $('exportLab').onclick=()=>download('Lab-map.json',exportState());
  $('exportPlan').onclick=()=>{

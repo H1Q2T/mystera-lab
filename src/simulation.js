@@ -7,9 +7,9 @@ const spells=[
 ['Disorient',3,6,10,'#c9a5ff','Swap with the adjacent enemy ahead and deal damage.','M4 12h23l-7-7m8 15H5l7 7M7 8v1m18 15v1'],
 ['Whirlwind',3,5,12,'#8fd5fa','Hit enemies in sight around you.','M3 14C4 4 28 3 28 12c0 8-22 8-22 3s15-6 15-3M8 21c7 3 15 1 17-2M12 26l7 1'],
 ['Shell',5,9,14,'#f1ce7b','Absorb a portion of incoming damage.','M16 3 27 7v9q-1 7-11 13Q6 23 5 16V7Z M16 8v15M11 13l5-5 5 5'],
-['Healing Rain',5,8,15,'#8ae8ba','Heal everyone nearby, including enemies.','M11 12h10M16 7v10M5 6l-2 6m26-6-2 6M8 20l-3 6m13-5-3 6m12-7-3 6'],
-['Frostbite',5,7,10,'#95e4f6','Three tiles wide. Range increases from 2 to 6 tiles with tier. Slows without damage.','M16 2v28M4 9l24 14M4 23 28 9M12 5l4 4 4-4M12 27l4-4 4 4M5 14l5-2-1-5m14 18-1-5 5-2M5 18l5 2-1 5m14-18-1 5 5 2'],
-['Intimidate',4,12,16,'#f7a7c3','The thrust always points up. Nearby enemies are silenced after the windup.','M8 9l8 3 8-3-2 12-6 6-6-6Z M3 9l-1 6 2 6m25-12 1 6-2 6M13 16h1m4 0h1'],
+['Healing Rain',5,8,15,'#8ae8ba','Heal everyone in range through walls, including enemies.','M11 12h10M16 7v10M5 6l-2 6m26-6-2 6M8 20l-3 6m13-5-3 6m12-7-3 6'],
+['Frostbite',5,7,10,'#95e4f6','Three tiles wide, 2–6 deep. Passes through walls. Firewall cuts off the entire width.','M16 2v28M4 9l24 14M4 23 28 9M12 5l4 4 4-4M12 27l4-4 4 4M5 14l5-2-1-5m14 18-1-5 5-2M5 18l5 2-1 5m14-18-1 5 5 2'],
+['Intimidate',4,12,16,'#f7a7c3','The thrust always points up. Silences nearby enemies through walls after the windup.','M8 9l8 3 8-3-2 12-6 6-6-6Z M3 9l-1 6 2 6m25-12 1 6-2 6M13 16h1m4 0h1'],
 ['Firewall',3,10,14,'#ff986e','Tiers 1 and 2 form a point ahead. Tier 3 encloses you. Face your own fire and use Space to enter.','M16 29C4 29 3 19 9 11c0 4 2 5 3 5C10 10 18 7 15 2c9 4 8 11 7 14l4-4c5 12-2 17-10 17ZM13 26l3-7 3 7'],
 ['Strike',1,.75,0,'#e9dfbc','Use the equipped weapon on the first enemy ahead.','']];
 let sceneName='Crossroads',partial=false;
@@ -26,6 +26,7 @@ function restore(){play(false);$('delay').value='0';editing(false);({ps,wall,cho
 $('logs').replaceChildren();log(null,'Ready. Q E R T F cast the first five slots. P runs the clock.');bootSession();showScene();roster();plans();refresh();info()}
 function scenario(stock=false){
  activePreset=$('preset').selectedIndex;
+ mapKind=presetKind(activePreset);
  if(!stock&&loadProfile(activePreset))return;
  customSetup=false;replayingOriginal=false;storageMode='';noteSave('');
  if(armed||($('preset').selectedIndex>=16&&strict())){$('authority').value='model';$('authority').onchange()}bagState={};uid=0;W=17;H=9;const i=$('preset').selectedIndex;ps=[character(0,6,4,0,0),character(1,10,4,1,i!==3)];wall=new Set();if(i===0)for(let x of [3,13])for(let y of [2,6])wall.add(idOf(x,y));

@@ -8,7 +8,9 @@
  const W=w.MAP_WIDTH,H=w.MAP_HEIGHT,name=title(),level=w.dlevel;
  if(!w.map_index||!w.map||!w.jv||!Number.isInteger(w.mx)||!Number.isInteger(W)||!Number.isInteger(H)||!name)
    throw Error('Enter a map first. This tool needs the map globals in the supplied web client.');
- const cells=new Map(),panel=document.createElement('div');
+ const rows=Object.create(null),cells={
+  size:0,set(k,v){if(!(k in rows))this.size++;rows[k]=v},values(){return Object.values(rows)}
+ },panel=document.createElement('div');
  panel.id='mlSurvey';
  panel.style.cssText='position:fixed;right:10px;bottom:10px;z-index:2147483647;background:#152529;color:#ecfffa;border:1px solid #678985;padding:10px;font:13px system-ui;max-width:330px;border-radius:6px';
  document.body.append(panel);

@@ -23,6 +23,16 @@ The tests use a mock DOM and native canvas. They exercise game logic and renderi
 - Face a gate and press Space or tap Action. The player immediately occupies the doorway. The door returns when the tile is vacated. The team at placement represents the tribe. On maps without ownership records, the first player owns the gates. Press Save start to preserve a setup for replay, or export the map JSON to transfer it.
 - Bellows check for an adjacent bloomery to the north, east, south and west in that order. Action logs the linked bloomery and displays heat feedback. No smelting rates are assumed.
 
+## Map library
+
+World maps filters In-game captures, Excel plans, and Other practice maps and animation examples. Opening an import or creating a grid saves a snapshot. Use Save copy to preserve later edits or reclassify older files. Browser copies use IndexedDB with localStorage fallback. Older local saves remain readable at their original browser location.
+
+Link maps folder to a dedicated directory for separate JSON backups. Back up browser maps copies existing saves. Grant access again with Reconnect if needed. If a browser or path changes, link the same directory to read the files again. Browser deletion leaves disk copies intact. If directory access is unavailable, export JSON manually. PNG overrides remain separate.
+
+Every build embeds the JSON files directly under maps/ along with the seed layouts in maps/seeds/. Keep maps under private version control. The local page never pushes files to GitHub. See maps/README.md.
+
+Healing Rain and Intimidate work through walls. Frostbite ignores ordinary walls and stops across all three lanes before the first row containing active Firewall.
+
 ## Transferring a map
 
 1. After entering a map in the supplied web client, open Chrome DevTools → Sources → Snippets. Create a snippet, paste the contents of tools/Mystera-Map-Capture.js and run it with Ctrl+Enter. Review the short script before running it.

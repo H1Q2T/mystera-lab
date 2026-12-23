@@ -48,15 +48,17 @@ function seedRegion(name){
 }
 const atlasEntries=regionList.map(seedRegion),blankEntry={name:'Custom map',custom:true};
 function describeArea(o){
- picked=o;let d=o.data,empty=!d,seed=o.i!=null;
- $('zoneState').textContent=seed?'Partial map':o===previousMap?'Previous scene':empty?'New workspace':o.temp?'In this tab':'Saved copy';
+ picked=o;let d=o.data,empty=!d&&!o.demo,seed=o.i!=null;
+ $('zoneState').textContent=o.demo?'Practice setup':seed?'Partial map':o===previousMap?'Previous scene':empty?'New workspace':o.temp?'In this tab':o.source||'Saved copy';
  $('zoneTitle').textContent=o.name;
  $('newRegion').hidden=!empty;$('openActions').hidden=empty;
  $('openZone').textContent=seed?'Open in lab':'Load copy';
  $('backupZone').hidden=seed;$('eastZone').hidden=o.i!==4;
- $('forgetZone').hidden=!areaCopies.includes(o);
+ $('forgetZone').hidden=o.source!=='Browser';
  $('emptyZone').hidden=!empty;$('zoneName').value=o.custom?'':o.name;
- $('zoneCaption').textContent=d?d.W+' × '+d.H+' grid · '+d.terrain.length.toLocaleString()+' tiles placed · '+new Set(d.blocks).size.toLocaleString()+' blocked. '+(o.i===8?'Captured area from (12, 16) to (47, 41).':o.i===4?'Detail of your Gale base plan. Both stairways are marked.':'Gold rings mark player positions.'):'Choose grid dimensions in tiles. The starting size is a suggestion. Use Edit map or add a background in Art & maps.';
+ $('emptyZone').textContent=o.demo?'': 'No terrain yet';
+ $('zoneCaption').textContent=o.demo?(spellTakes[o.i-16]?.desc||'Open this practice setup to test movement and attacks.') :d?d.W+' × '+d.H+' grid · '+d.terrain.length.toLocaleString()+' tiles placed · '+new Set(d.blocks).size.toLocaleString()+' blocked. '+(o.i===8?'Captured area from (12, 16) to (47, 41).':o.i===4?'Detail of your Gale base plan. Both stairways are marked.':'Gold rings mark player positions.'):'Choose grid dimensions in tiles. The starting size is a suggestion. Use Edit map or add a background in Art & maps.';
+ $('planBox').hidden=!!o.demo;
  previewRegion(o);
  for(let b of $('areas').children)if(b.entry){b.classList.toggle('chosen',b.entry===o);b.setAttribute('aria-pressed',String(b.entry===o))}
 }
@@ -68,21 +70,32 @@ function fillAreas(want=picked){
   let h=document.createElement('h3');h.textContent=label;panel.append(h);
   for(let o of entries){
    let b=document.createElement('button'),n=document.createElement('span'),tag=document.createElement('small');
-   n.textContent=o.name;tag.textContent=o.i!=null?'Partial':o.custom?'+':o.data?o.data.W+' × '+o.data.H:'Unmapped';
+   n.textContent=o.name;if(o.key?.startsWith(vaultKey))b.title=new Date(Number(o.key.slice(vaultKey.length).split('-')[0])).toLocaleString();tag.textContent=o.demo?(o.i>=16?'Spell':o.i>=9&&o.i!==15?'Attack':'Practice'):o.i!=null?'Partial':o.custom?'+':o.data?o.data.W+' × '+o.data.H:'Unmapped';
    b.entry=o;b.append(n,tag);b.classList.toggle('known',o.i!=null);b.onclick=()=>describeArea(o);panel.append(b);visible.push(o)
   }
  }
- group('Your maps',areaCopies);if(previousMap)group('Last scene',[previousMap]);
- group('Included layouts',atlasEntries.filter(o=>o.data));group('Start a grid',[blankEntry,...atlasEntries.filter(o=>!o.data)]);
+ const demos=[];
+ for(let i=0;i<16+spellTakes.length;i++)if(![4,5,7,8].includes(i))demos.push({i,demo:true,name:setupName(i)});
+ for(let kind of ['all','game','excel','test']){
+  $(kind+'Maps').setAttribute('aria-pressed',String(kind===mapFilter));
+  if(kind==='all'||mapFilter!=='all'&&kind!==mapFilter)continue;
+  const entries=areaCopies.filter(e=>kindOf(e.data)===kind);
+  if(previousMap&&kindOf(previousMap.data)===kind)entries.push(previousMap);
+  if(kind==='game')entries.push(...atlasEntries.filter(o=>o.i===8));
+  if(kind==='excel')entries.push(...atlasEntries.filter(o=>o.i===4));
+  if(kind==='test')entries.push(blankEntry,...demos);
+  group(mapKinds[kind],entries)
+ }
+ if(['all','game'].includes(mapFilter))group('In-game · unmapped',atlasEntries.filter(o=>!o.data));
  if(!visible.length){let b=document.createElement('button');b.textContent='Create “'+$('findArea').value.slice(0,45)+'”';b.onclick=()=>$('zoneName').focus?.();panel.append(b);describeArea(blankEntry);$('zoneName').value=$('findArea').value.trim().slice(0,60)}
- else describeArea(visible.includes(want)?want:visible[0])
+ else describeArea(visible.includes(want)?want:visible.find(o=>o.i!=null&&o.i===want?.i)||visible[0])
 }
 function readCopies(){
  try{
   let db=window.localStorage;
   for(let i=0;i<db.length;i++){
    let key=db.key(i);if(!key?.startsWith(vaultKey))continue;
-   try{let data=JSON.parse(db.getItem(key));importState(data,true);areaCopies.push({key,name:data.sceneName,data})}catch{}
+   try{let data=JSON.parse(db.getItem(key));importState(data,true);areaCopies.push({key,name:data.sceneName,data,source:'Browser',local:true})}catch{}
   }
   areaCopies.sort((a,b)=>b.key.localeCompare(a.key))
  }catch{}
@@ -91,18 +104,18 @@ function keepArea(){
  let name=$('saveName').value.trim().slice(0,60);if(!name){$('worldMsg').textContent='Enter a name to save a copy.';return}
  let data=structuredClone(exportState());data.sceneName=name;
  try{importState(data,true)}catch{$('worldMsg').textContent='Cannot save this layout. Check player positions and settings.';return}
- let entry={data,name,key:vaultKey+Date.now()+'-'+areaCopies.length};
- try{window.localStorage.setItem(entry.key,JSON.stringify(data))}catch{entry.temp=true}
- areaCopies.unshift(entry);$('findArea').value='';fillAreas(entry);$('areas').scrollTop=0;
- $('worldMsg').textContent=entry.temp?'Storage unavailable or full. This copy lasts until the tab closes. Export JSON to keep it.':'Saved in this browser. Export JSON to move between browsers or file locations.'
+ data.mapKind=$('saveKind').value;
+ let entry=saveSnapshot(data);
+ mapFilter=data.mapKind;$('findArea').value='';fillAreas(entry);$('areas').scrollTop=0;
+ if(!entry.temp)$('worldMsg').textContent=mapFolder?'Copy added. Check folder status below.':'Copy added to this browser. Link a folder to keep maps across releases.'
 }
 function openRegion(entry,east=false){
- if(!entry?.data)return;
+ if(!entry?.data&&!entry?.demo)return;
  try{
   if(entry.i==null)importState(entry.data,true);
   let snapshot=structuredClone(exportState());
   if(entry.i!=null){$('preset').selectedIndex=east?5:entry.i;scenario()}
-  else importState(structuredClone(entry.data));
+  else if(entry.fresh)acceptImport(entry.data);else importState(structuredClone(entry.data));
   previousMap={name:snapshot.sceneName,data:snapshot};
   $('world').close();focusArena()
  }catch{$('worldMsg').textContent='Could not load this map. Check the dimensions, tiles and players.'}
@@ -112,34 +125,38 @@ function startRegion(){
  if(!name||!Number.isInteger(w)||!Number.isInteger(h)||w<17||w>500||h<9||h>500){$('worldMsg').textContent='Enter a name, a width of 17–500 and a height of 9–500.';return}
  let d=structuredClone(exportState());Object.assign(d,{W:w,H:h,floors:[],stacks:[],gates:[],terrain:[],blocks:[],partial:false,sceneName:name,assign:{}});
  d.players.forEach((p,i)=>{p.x=Math.floor(w/2)+(i%2?2:-2);p.y=Math.floor(h/2)+[0,-2,2][Math.floor(i/2)];p.hp=p.max;p.auto=0;p.lockOn=null});
- openRegion({name,data:d});
+ d.mapKind=picked?.custom?(mapFilter==='all'?'test':mapFilter):'game';openRegion({name,data:d,fresh:true});
  if(!$('world').open)editing(true)
 }
 function openWorld(){
  play(false);Client.blur();
  $('activeMap').textContent='Current · '+sceneName+' · '+W+' × '+H;
  $('findArea').value='';$('saveName').value=sceneName;
- $('worldMsg').textContent='Save a copy before switching. JSON keeps terrain, collision and players. Reapply custom PNGs separately.';
- $('world').showModal();fillAreas(areaCopies.find(o=>o.name===sceneName)||atlasEntries.find(o=>sceneName.startsWith(o.name))||blankEntry);
- $('areas').scrollTop=0
+ $('saveKind').value=mapKind;mapFilter='all';
+ $('worldMsg').textContent='Imports and new grids save automatically. Use Save copy after edits. Link a dedicated folder to keep JSON copies across versions.';
+ $('world').showModal();fillAreas(areaCopies.find(o=>o.name===sceneName&&kindOf(o.data)===mapKind)||{i:activePreset===5?4:activePreset});$('areas').scrollTop=0
 }
 function bindWorld(){
+ $('chooseMap').onclick=openWorld;
+ $('relinkMaps').onclick=()=>connectFolder(rememberedFolder);$('linkMaps').onclick=()=>connectFolder();$('unlinkMaps').onclick=disconnectFolder;$('copyMaps').onclick=backupCopies;
+ for(let k of ['all','game','excel','test'])$(k+'Maps').onclick=()=>{mapFilter=k;fillAreas();$('areas').scrollTop=0};
  readCopies();$('areasBtn').onclick=openWorld;$('worldClose').onclick=()=>$('world').close();
  $('findArea').oninput=()=>fillAreas();
  $('storeArea').onclick=keepArea;$('openZone').onclick=()=>openRegion(picked);$('eastZone').onclick=()=>openRegion(picked,true);
  $('newRegion').onsubmit=e=>{e.preventDefault();startRegion()};
  $('backupCurrent').onclick=()=>download('Lab-map.json',exportState());
  $('backupZone').onclick=()=>{if(picked?.data&&picked.i==null)download('Lab-map.json',picked.data)};
- $('forgetZone').onclick=()=>{
+ $('forgetZone').onclick=async()=>{
+  const entry=picked;if(entry.pending||entry.source!=='Browser')return;
   let i=areaCopies.indexOf(picked);if(i<0||!window.confirm('Delete the saved copy “'+picked.name+'” from this browser?'))return;
-  try{if(!picked.temp)window.localStorage.removeItem(picked.key)}catch{$('worldMsg').textContent='Failed to remove the saved copy.';return}
-  areaCopies.splice(i,1);fillAreas();$('worldMsg').textContent='Saved copy removed. The active scene is unchanged.'
+  try{if(entry.local)window.localStorage.removeItem(entry.key);else if(!entry.temp)await vaultRequest('delete',entry.key)}catch{$('worldMsg').textContent='Failed to remove the saved copy.';return}
+  if(areaCopies.includes(entry))areaCopies.splice(areaCopies.indexOf(entry),1);fillAreas();$('worldMsg').textContent='Saved copy removed. The active scene is unchanged.'
  };
  $('readArea').onclick=()=>$('loadArea').click();
  $('loadArea').onchange=async e=>{
   let f=e.target.files[0];if(!f)return;
-  try{if(f.size>12000000)throw Error();let data=JSON.parse(await f.text());importState(data,true);openRegion({data})}
-  catch{$('worldMsg').textContent='Choose a valid lab map JSON file under 12 MB.'}
+  try{if(f.size>64000000)throw Error();let data=JSON.parse(await f.text());if(data.format==='ml-map/1')data=mergeCaptures([data]);importState(data,true);openRegion({data,fresh:true})}
+  catch{$('worldMsg').textContent='Choose a valid lab map JSON file under 64 MB.'}
   finally{e.target.value=''}
  }
 }

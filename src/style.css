@@ -278,3 +278,13 @@ header{height:68px}header button{font-size:13px}.expertheader{display:flex;gap:6
  #shell.game:not(.cinema) #playHeading{min-height:56px}
  #shell.game:not(.cinema) #screenBar{gap:5px}
 }
+
+#chooseMap{max-width:min(53%,285px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c0e8d2}
+#mapFilters{display:flex;gap:3px;padding:3px;border-radius:8px;background:#111a1b}
+#mapFilters button{flex:1 0 auto;font-size:12px;padding:5px;border:1px solid transparent;background:transparent;color:#aec4bc}
+#mapFilters button[aria-pressed=true]{background:#294439;border-color:#486956;color:#c2f4d5}
+#folderState{font-size:12px;color:#b9daca;overflow-wrap:anywhere;align-self:center}
+#areas small{max-width:42%;text-align:right}
+#world .areaDetail,.shelf{min-width:0}
+#world #areas{max-height:min(58vh,510px)}
+@media(max-width:650px){#world #areas{max-height:22vh}}

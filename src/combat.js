@@ -158,9 +158,11 @@ function area(p,i){
  if(i===0&&$('dashLoss').checked)range=Math.max(1,range-(p.recent>clock?1:0)-(p.slow>clock?1:0));
  if(i===0||i===1){for(let j=1;j<=(i===1?1:range);j++){let x=p.x+j*a,y=p.y+j*b;if(block(x,y,p))break;arr.push([x,y]);if(on(x,y))break}}
  else if(i===5){
-  for(let j=1;j<=range;j++)for(let u of [0,1,-1]){
-   let x=p.x+j*a+u*b,y=p.y+j*b-u*a;
-   if(line(p,x,y))arr.push([x,y])
+  // A Firewall on either edge also cuts off the center and opposite lane.
+  for(let j=1;j<=range;j++){
+   let row=[0,1,-1].map(u=>[p.x+j*a+u*b,p.y+j*b-u*a]);
+   if(row.some(([x,y])=>fire.some(f=>f.end>clock&&f.x===x&&f.y===y)))break;
+   arr.push(...row.filter(([x,y])=>inside(x,y)&&!missing(idOf(x,y))))
   }
  }else if(i===7&&range){
   // Rotate a radius-two diamond into the facing direction. A half-diamond
@@ -177,7 +179,7 @@ function area(p,i){
  }else if(i!==7){
   let r=i===3?0:range;
   for(let x=p.x-r;x<=p.x+r;x++)for(let y=p.y-r;y<=p.y+r;y++)
-   if(withinRadius(x-p.x,y-p.y,r)&&line(p,x,y))arr.push([x,y])
+   if(withinRadius(x-p.x,y-p.y,r)&&((i===4||i===6)?inside(x,y)&&!missing(idOf(x,y)):line(p,x,y)))arr.push([x,y])
  }
  return arr
 }

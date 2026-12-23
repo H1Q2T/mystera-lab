@@ -18,5 +18,6 @@
   "page.js",
   "exchange.js",
   "planner.js",
+  "vault.js",
   "worlds.js"
 ]
