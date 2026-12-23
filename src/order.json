@@ -1,0 +1,19 @@
+[
+  "simulation.js",
+  "map-editor.js",
+  "client.js",
+  "hud.js",
+  "effects.js",
+  "data.js",
+  "combat.js",
+  "input.js",
+  "renderer.js",
+  "structures.js",
+  "scenarios.js",
+  "catalog.js",
+  "profiles.js",
+  "boot.js",
+  "capture.js",
+  "page.js",
+  "worlds.js"
+]

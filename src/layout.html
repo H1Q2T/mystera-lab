@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'">
+<title>Mystera · Client Lab</title>
+<style>@@css@@</style></head>
+<body id="shell"><main>
+<header id="headBar" inert><svg width="37" height="40" viewBox="0 0 36 40" fill="none" stroke="#edc47c" stroke-width="2"><path d="M18 2 34 11V29L18 38 2 29V11Z"/><path d="m18 8 3 9 8 3-8 3-3 9-3-9-8-3 8-3Z" fill="#edc47c" stroke="none"/><path d="M6 13h3M27 27h3"/></svg><h1>Client Lab</h1><div class="modes" aria-label="View"><span>Lab</span><button id="enterScreen" title="Game view (V)">Game</button></div><div class="subtitle">Mystera Legacy</div><div class="grow"></div><span class="tag">Offline</span><a id="labClip" hidden download>Save clip</a><button id="areasBtn" class="green">World maps</button><button id="tune">Calibrate</button><button id="artBtn">Art &amp; maps</button><button class="ghost" id="guide">Lab notes</button></header>
+<img alt="" hidden id="recordBackdrop" src="data:image/webp;base64,@@assets/backdrop.webp@@">
+<div id="masthead" class="site-header container">
+ <div id="site-header"><img id="siteLogo" src="data:image/webp;base64,@@assets/logo.webp@@" alt="Mystera Legacy" width="450" height="76"><canvas hidden id="pageBanner" width="428" height="48" role="img" aria-label="Mystera Legacy"></canvas></div>
+ <nav id="site-navigation" aria-label="Game page">
+  <button id="pageNews">News</button><button id="pageAbout">About</button><button id="pageGuide">Guide</button><button id="pageRanks">Leaderboards</button><button id="pageContact">Contact</button><button id="pageLogin">Log In</button><button id="pagePlay">Play Now</button>
+ </nav>
+</div>
+<div id="playHeading"><h2 class="entry-title" id="pageTitle">Play Mystera Legacy</h2>
+<span id="simulationMenu">PvP simulation</span></div>
+<nav id="screenBar" aria-label="Game view controls"><div class="modes" aria-label="View"><button id="leaveScreen" title="Return to the lab (V)">Lab</button><span>Game</span></div>
+ <div id="gameName"></div>
+ <div class="grow"></div>
+ <select aria-label="Recording area" title="Video and PNG framing" id="framing"><option value="page" selected>Full page</option><option value="game">Game · 740 × 416</option></select>
+ <span id="movieStatus" role="status">Silent video</span>
+ <button id="reviewClip" hidden title="Review your last recording">Review</button><a id="clip" hidden download>Save clip</a>
+ <button id="playGame" title="Run or pause (P)">Play</button>
+ <button id="capture" title="Record the game canvas without audio (K)"><i></i><span id="recLabel">Record</span></button>
+ <button id="still" title="Save a PNG of the current frame" aria-label="Save frame"><svg viewBox="0 0 24 24"><path d="M3 7H7L9 4H15L17 7H21V20H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+ <button id="fitGame" title="Toggle actual size and fit to window">1∶1</button>
+ <button id="fullGame" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+</nav>
+<div id="ready">Preparing 237 local textures…</div><div class="layout" id="app" inert><section>
+<div class="panel">
+<div class="tools"><select autocomplete="off" id="preset" aria-label="Scenario"><option>Courtyard duel</option><option>Gatehouse · 2v2</option><option>Three-way fight</option><option>Open practice</option><option>Gale · West base</option><option>Gale · East base</option><option>Blank grid · 500²</option><option disabled>Imported map</option><option selected>Crossroads · 36 × 26</option><option>Bow · observed hit</option><option>Whip · miss</option><option>Mallet · swing</option><option>Unarmed · south</option><option>Whip · diagonal KO</option><option>Unarmed · east</option><option>Range practice</option></select><div class="grow"></div><span id="clock">0.00 s</span><button class="green" id="toggle">▶ Run</button><button id="frame" title="Advance one rendered frame">+1 frame</button><button id="step" title="Advance to the first frame at or after 100 ms">+0.1 s</button><select id="speed" aria-label="Time scale"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="reset" title="Return to the saved setup">↺ Reset</button></div>
+<div class="explore" id="nav">
+<button id="center">◎ Follow</button><button id="siteA">West stairs</button><button id="siteB">East stairs</button><button id="towerView" hidden>Towers</button>
+<button id="pan">Pan</button>
+<span class="grow"></span><span id="coords">0, 0</span><button id="atlasBtn">Map overview</button>
+</div>
+<div class="paint" id="paint" hidden><label>Brush<select id="brush"></select></label><button id="undo">Undo</button><button id="showBlocks">Show collision</button><span class="small">Paint with a click or drag. Right-click a tile to sample it.</span></div>
+<canvas id="arena" tabindex="-1" width="740" height="416" aria-label="Combat grid. Select a character or click an empty tile to place the selected player while paused."></canvas>
+<div class="experiment" id="weaponBar">
+<canvas id="gearIcon" width="32" height="32"></canvas><select autocomplete="off" id="gear" aria-label="Equipped weapon"></select><button id="hit">Strike once</button><span id="gearHint"></span><div class="grow"></div>
+<button id="again" hidden>Replay</button><button id="catalogBtn" class="green">Sprite catalog</button></div>
+<div id="targetLine" hidden>
+<span class="lockDot" aria-hidden="true">◎</span><strong id="lockName"></strong><span id="lockInfo" role="status"></span><div class="grow"></div>
+<label class="checks"><input type="checkbox" id="showRange">Show range</label><button id="dropLock" title="Clear selected target (Esc)">Clear target</button>
+</div>
+<p id="sampleText" hidden></p>
+<div class="experiment">
+<select id="authority" aria-label="Cast confirmation"><option value="model">Local combat model</option><option value="manual">Manual confirmation</option></select>
+<label>Response ms<input id="lag" type="number" step="10" min="0" max="5000" value="0"></label>
+<select autocomplete="off" id="hz" aria-label="Simulation frame rate"><option value="30">30 fps</option><option value="60" selected>60 fps</option><option value="120">120 fps</option><option value="144">144 fps</option></select>
+<button id="openTrial">Timeline</button><div class="grow"></div>
+<label><input id="native" type="checkbox">1∶1</label>
+<label><input id="hud" type="checkbox" checked>HUD</label>
+<label><input id="quick" type="checkbox" checked>Items</label>
+<label><input id="showFX" type="checkbox" checked>Effects</label>
+<label><input id="inspect" type="checkbox">Hitboxes</label>
+</div>
+<div class="statusline"><span id="policy">Model • server results and uncaptured outcomes are estimates.</span><span id="motion"></span></div>
+<div class="subbar"><button id="walls" aria-pressed="false">Edit map</button><span id="help">Click a tile to position your player</span><div class="grow"></div><span><kbd>WASD</kbd> Move</span><span><kbd>Ctrl</kbd> Turn</span><span><kbd>[ ]</kbd> Player</span><button id="bag">Bag · Tab</button></div>
+</div>
+<div class="panel deck"><div class="lead"><h2 id="who"></h2><div class="ctrl" id="arrows"></div><div class="grow"></div><span class="small">Input delay</span><select id="delay" aria-label="Delay for the next actions"><option value="0">Instant</option><option value="100">0.1 s</option><option value="250">0.25 s</option><option value="500">0.5 s</option><option value="1000">1 s</option><option value="1500">1.5 s</option><option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option></select></div>
+<div id="bar"></div><div id="hint"></div></div></section>
+<aside><section class="panel"><div class="title"><h2>Players <small id="count"></small></h2><button id="add">＋ Add player</button></div><div id="list"></div><div class="notice"><button class="ghost" id="all">Auto all</button><button class="ghost" id="save" title="Keep the current positions, map, inventory and player settings as the start of this scenario">Save setup</button></div>
+<div id="saveGroup"><span id="saveState" hidden role="status"></span><button id="stock" hidden title="Restore original scenario">Defaults</button></div></section>
+<section class="panel events"><div class="title"><h2>Combat log</h2><button class="ghost" id="clear">Clear</button></div><div class="notice"><label class="checks"><input type="checkbox" id="frames">Frame samples</label><label class="checks"><input type="checkbox" id="motionLog">Movement</label>
+<button id="trace">Export trace</button></div><div id="pending"></div><div id="planned"></div><div id="logs" aria-live="polite"></div></section></aside>
+</div><footer>Combat lab · Original client routines and supplied art. Offline simulation with captured sprites and sample effects. Damage and spell behavior are estimates. See Lab notes for coverage and limitations.</footer>
+<div id="cinemaInfo">PvP simulation</div><div id="afterGame"><button id="toFull">Click here to go fullscreen</button>
+</div>
+<div id="colophon"><span>© 2026 MysteraLegacy.com all rights reserved</span>
+<span> | </span><a target="_blank" rel="noopener noreferrer" href="https://www.mysteralegacy.com/privacy/">Privacy</a><span> | </span>
+<a target="_blank" rel="noopener noreferrer" href="https://www.mysteralegacy.com/terms/">Terms of Service</a><span> | </span>
+<a target="_blank" rel="noopener noreferrer" href="https://www.mysteralegacy.com/credits/">Credits</a></div></main>
+<dialog id="reviewVideo" aria-labelledby="reviewTitle">
+<div class="title"><h2 id="reviewTitle">Review clip</h2><div class="grow"></div><button id="clipClose">Done</button></div>
+<video id="lastTake" controls playsinline aria-label="PvP simulation recording"></video>
+<div class="row"><label>Playback speed<select id="slowReview"><option value="0.25">¼×</option><option value="0.5">½×</option><option selected value="1">1×</option></select></label><div class="grow"></div><a id="clipBackup" download>Save clip</a></div>
+</dialog><dialog id="pageInfo"><h2 id="pageHeading"></h2><p id="pageCopy"></p><button id="pageClose">Close</button></dialog>
+<dialog id="world" aria-labelledby="worldTitle">
+ <div class="title"><h2 id="worldTitle">World maps</h2><div class="grow"></div><button id="worldClose">Done</button></div>
+ <div class="worldGrid">
+ <div class="shelf">
+ <input id="findArea" type="search" aria-label="Filter maps" placeholder="Find a map…" autocomplete="off">
+ <div id="areas"></div>
+ </div>
+ <div class="areaDetail">
+ <div class="mapTitle"><span id="zoneState" class="lab"></span><h2 id="zoneTitle"></h2></div>
+ <div id="planBox"><canvas id="zonePreview" width="510" height="216" aria-label="Terrain preview"></canvas><span id="emptyZone" hidden>No terrain yet</span></div>
+ <div id="zoneCaption"></div>
+ <div class="mapActions" id="openActions"><button class="green" id="openZone">Open in lab</button><button id="eastZone">East stairs</button><button id="forgetZone" class="red">Delete copy</button><button id="backupZone">Export JSON</button></div>
+ <form id="newRegion">
+  <label>Map name<input id="zoneName" maxlength="60" required autocomplete="off"></label>
+  <div class="mapActions"><label>Width<input id="zoneW" value="50" type="number" min="17" max="500" required></label><label>Height<input id="zoneH" value="50" type="number" min="9" max="500" required></label><button class="green" id="createZone">Create grid</button></div>
+ </form>
+ <div class="currentArea">
+  <b id="activeMap"></b><div class="mapActions"><input id="saveName" aria-label="Snapshot name" maxlength="60" placeholder="Snapshot name"><button id="storeArea">Save copy</button></div>
+  <div class="mapActions"><button id="backupCurrent" class="ghost">Export current</button><button id="readArea" class="ghost">Import JSON</button><input id="loadArea" type="file" accept=".json,application/json" hidden></div>
+  <div id="worldMsg" role="status"></div>
+ </div>
+ </div>
+ </div>
+</dialog>
+<dialog id="atlas"><h2>Map overview</h2><p id="mapInfo"></p><canvas id="overview" width="728" height="312" aria-label="Map overview, click to view an area"></canvas>
+<p class="small">Select a location to move the camera. Click an empty tile while paused to place your fighter there. Navigation buttons move the camera only.</p>
+<div class="row"><button id="whole">Full grid</button><button id="focusMap">Base detail</button><div class="grow"></div><button id="atlasClose">Close</button></div></dialog>
+<dialog id="art"><div class="row" style="margin-top:0"><h2 class="grow">Art &amp; maps</h2><button id="artClose">Done</button></div>
+<p class="small">Local files stay in this tab. All 237 client PNGs are bundled. The Game page includes your banner and backdrop. Select header_pixel or backdrop as PNG or WebP to override either for this session. Switch individual layers or override the tile assignments below. The lab runs no scripts from the folder.</p>
+<div class="row"><button id="folderBtn" class="green">Choose art folder</button><button id="filesBtn">Select images</button><button id="clearArt" class="ghost">Restore art</button></div>
+<input id="folder" type="file" webkitdirectory multiple hidden><input id="files" type="file" multiple accept="image/png,image/webp" hidden>
+<p id="report" class="warn" role="status">Client sheets · 9 bodies, 16 outfits, 22 hairstyles and 148 costumes.</p>
+<div class="fields"><div>
+<h3 id="dressName">Selected fighter</h3><div class="row" style="margin:8px 0"><canvas id="preview" width="96" height="68"></canvas><div class="small">3 frames × 4 directions<br>Preview cycles through all four facings.</div></div>
+<div class="fields"><label>Body<select id="body"></select></label><label>Clothes<select id="coat"></select></label><label>Hair<select id="hair"></select></label><label>Costume<select id="suit"></select></label></div>
+<div class="row"><input type="checkbox" checked id="tint"><label for="tint">Tint clothes by team</label></div><div class="row"><label>Clothes<input type="color" id="clothColor"></label><label>Hair<input type="color" id="hairColor"></label><label>Eyes<input type="color" id="eyeColor"></label></div>
+<p class="small">Select a fighter on the board before opening this panel. Choose a costume to override the body layers.</p>
+</div><div>
+<h3>Tile assignments</h3>
+<label style="margin:9px 0">Map element<select id="kind"></select></label>
+<div class="row" style="margin-top:6px"><select id="sheet" aria-label="Sheet"><option value="tile16">tile16</option><option value="item16">item16</option></select><button id="unmap">Use default</button></div>
+<p id="mapmsg" class="small"></p><div id="paletteBox"><canvas id="palette" width="256" height="32"></canvas></div>
+<p class="small">Choose a map element, then click its tile in the sheet. Base planner numbers and sprite indices use different numbering.</p>
+</div></div>
+<details><summary>Use a map image as the floor</summary>
+<p class="small">Select a PNG and adjust the grid in the preview. Use left and top offsets to start at a clear tile corner. It replaces the ground starting at the chosen tile. Existing collisions stay active. Paint collision on walkable areas with the map editor. Use the blank grid preset for an empty 500 × 500 map.</p>
+<div class="row"><label>Origin X<input id="ox" type="number" min="0" max="499" value="0"></label><label>Origin Y<input id="oy" type="number" min="0" max="499" value="0"></label><label>Pixels per tile<input id="pixels" type="number" min="1" max="256" value="32"></label></div>
+<div class="row"><label>Skip pixels on left<input id="cropX" type="number" min="0" value="0"></label><label>Skip pixels on top<input id="cropY" type="number" min="0" value="0"></label></div><div class="row"><button id="pictureBtn">Choose map PNG</button><button id="removePic">Remove image</button></div><input id="picture" type="file" hidden accept="image/png"><p class="small" id="picstatus"></p><canvas id="align" hidden style="width:100%;height:auto"></canvas><button id="applyPic" class="green" disabled>Place image</button></details>
+<details><summary>Supported art files</summary><p class="small">A body such as b1.png uses 18 × 26 px frames. Eye layer e1.png, clothes c1_a.png and hair h1_a.png use the same grid. Extra _b and _c layers are optional. Numbered costume PNGs use 3 × 4 frames, or 24 × 32 px frames on a 128 px wide sheet. Terrain and items use 16 × 16 px cells in tile16.png and item16.png. Server effect choreography is missing. The lab uses the original particle loop with sample paths.</p></details>
+<div class="row"><button id="outMap">Export map</button><button id="inMap">Import map</button><input id="mapFile" type="file" accept=".json" hidden></div><p class="small" id="mapStatus">Map JSON contains terrain, collision, sprite assignments and player setup. Reload custom graphics separately after reopening.</p></dialog>
+<dialog id="rules"><div class="title"><h2>Spell calibration</h2><button onclick="this.closest('dialog').close()">Done</button></div>
+<p class="small">Edit one level at a time. Values apply to all players using that level. Your six active spell icons and cooldowns come from the login capture. Other mechanics use wiki values or estimates. Each fighter’s level and slot order are under Edit.</p>
+<div class="row"><select id="spellSelect" aria-label="Spell"></select><select id="rank" aria-label="Spell level"></select><canvas id="sample" width="84" height="38"></canvas></div>
+<div class="row"><button id="pickIcon">Pick icon</button><button id="pickFX">Pick effect</button></div>
+<div id="picker" hidden><div class="row"><b id="pickTitle"></b><select id="pickSheet" aria-label="Sprite sheet"><option value="item16">Items</option><option value="tile16">Tiles</option></select><span id="pickID"></span><button id="hidePick">Hide</button></div><div id="atlasClip"><canvas id="pickCanvas" width="256" height="1024"></canvas></div></div>
+<p id="valueHelp"></p><div id="tuneFields" class="fields"></div>
+<p class="small">Effect IDs select sprites from the item sheet. Negative IDs use the terrain sheet. Zero disables the effect. The preview shows the slot icon and effect sprite. Applying changes clears local animations.</p>
+<p id="ruleLabel" class="warn"></p>
+<div class="checks"><input id="dashLoss" type="checkbox" checked> Model reduced Dash after a hit or slow</div><div class="row"><button id="applyRule" class="green">Apply</button><button id="defaultRule">Default</button><button id="inRules">Load rules</button><button id="outRules">Export rules</button><input id="ruleFile" type="file" accept=".json" hidden></div></dialog>
+<dialog id="toolsMenu"><form method="dialog"><div class="title"><h2>Menu</h2><button>Close</button></div><div class="row">
+<button value="areasBtn">World maps</button><button value="artBtn">Art &amp; maps</button><button value="guide">Controls</button><button value="reset">Replay</button></div></form></dialog>
+<dialog id="compose"><form method="dialog"><div class="title"><h2>Chat · <span id="channel"></span></h2></div><div class="row"><input id="line" maxlength="70" placeholder="Chat.." autocomplete="off" aria-label="Local chat"><button>Send</button><button type="button" id="cancelChat">Cancel</button></div></form></dialog>
+<dialog id="catalog">
+<div class="title"><h2>Build &amp; Craft</h2><button id="leaveCatalog">Done</button></div>
+<div class="row"><input type="search" class="grow" id="searchSprites" placeholder="Find a name, sprite ID or ingredient" aria-label="Search catalog"><select id="category" aria-label="Filter sprites"><option value="all">Everything</option><option value="weapons">Weapons &amp; tools</option><option value="structures">Structures &amp; fixtures</option><option value="recipes">Recipes</option><option value="inventory">Inventory only</option></select><span id="matches"></span></div>
+<div class="catalogBody"><div id="sprites"></div>
+<div id="detail"><canvas width="96" height="96" id="detailArt"></canvas><h3 id="itemName"></h3><div class="small" id="origin"></div><p id="costs"></p><p class="small" id="placement"></p>
+<div class="row"><button id="catalogEquip" class="green">Equip</button><button id="collect">Add to bag</button><button id="stamp">Use as brush</button></div>
+<p class="small" id="catMessage" role="status"></p></div></div>
+<div class="row kitRow"><label>Replace selected player’s inventory and step time<select id="kitChoice"><option value="0">Login · 28 slots used · 488 ms</option><option value="1">After the bow hit · 40 slots used · 514 ms</option><option value="2">Test supplies · 9 slots used · 407 ms</option></select></label><button id="supplyKit">Load setup</button></div>
+<p class="small">Signed sprite IDs come from your client captures. Negative IDs use tile16. Positive IDs use item16. Recipes list ingredients. Only the captured tower and statue have verified multi-tile artwork.</p>
+</dialog>
+
+<dialog id="notes"><h2>Client lab</h2>
+<p><strong>Game view</strong> uses the same scene. Press F2 or click Menu to access the controls. Click Character to edit your player and the hammer to browse recipes. C cycles channels. Enter opens local simulated chat. The 740 × 416 playfield stays clear of lab overlays. Press V to switch views, P to play or pause and K in Game to start or stop recording. Starting a recording runs the clock. Use Review to replay a clip at full, half or quarter speed. Save the clip before starting another or closing the tab. Choose Full page to include the banner, navigation, title, gameplay and footer. Choose Game to record the native 740 × 416 canvas. Fullscreen uses the native canvas. Video and PNG files identify the simulation. Video has no audio. The toolbar stays out of the recording. Move the pointer to the top in full screen to show controls.</p>
+<p>The local page follows the supplied Play HTML. The banner and backdrop are bundled from your WebPs. The page uses the supplied desktop layout. Fonts fall back to local equivalents. The full-page recorder uses the layout at the start of the clip. The menu provides local information only. Accounts, connections and tracking are disabled.</p>
+<p><strong>World maps</strong> includes a partial Crossroads capture, a Galebrook base plan, and a starter list of map names. Unmapped locations open as empty grids of your chosen size. Paint terrain with Edit map. Save copy keeps a snapshot in this browser when possible. Export JSON for portable backups and reapply custom PNGs separately. Switching scenes replaces unsaved changes. Only the most recent prior map from this panel is kept in memory.</p>
+<p><strong>Crossroads</strong> opens paused with a Simple Bow. Click Ember on the map, press P to run and hold Space. Selecting a target alone does no damage. Strike once simulates a single action. Use Esc or Clear target to deselect. Sidebar names switch control. Clicking your own character clears its target.</p>
+<p><strong>Range practice</strong> starts with a Basic Whip and three stationary opponents. Click Ember to try a diagonal strike. Keys 1 and 2 switch between the Simple Bow and Basic Whip with the test supplies. Show range shades reachable tiles green and obstructed tiles red. Turn it off for an unobstructed view.</p>
+<p><strong>Ranged attacks</strong> track one target in any direction. Whips use a three-tile radius. Bows use a seven-tile radius with a six-tile vertical limit. The lab tests Euclidean distance between tile centers. The vertical cutoff, rounding and cover rules still need boundary captures. Edit each player's range settings separately. A shot may graze a corner but solid cells, unknown ground and closed corners block the line. Other fighters do not intercept shots in this model. A failed range check costs no arrow or cooldown. While Space is active the model tries again when the target returns to range. A defeated target clears the selection. Melee still uses facing.</p>
+<p><strong>Spell examples</strong> appear under Scenario after Range practice. They start on the first frame and use your captured positions on a practice grid. Replay resets the particles. Press . to inspect one frame or P to play. Frostbite covers three cells across and 2, 3, 4, 5 or 6 ahead at tiers 1 through 5. Intimidate always thrusts upward. The three Firewall samples show 3, 5 and 8 cells. Dash reuses the caster texture. Healing Rain can trigger at full HP. Intimidate has separate launch and impact effects, with a modeled delay. The unlabeled spell ranks are assumptions. Durations for collision and status are separate from animation life.</p>
+<p><strong>Frame samples</strong> in the combat log include camera offsets, player positions, cooldowns, targeting, attackable enemies, effects, walls and status times. Export trace saves simulated observations and inputs as JSON. Frame counts advance at the selected simulation rate. The trace retains up to 10,000 recent events.</p>
+<p><strong>Observed examples</strong> open one frame into each action. Press . to step and Replay to reset. The arrow, whip, weapon swing, damage number, blood, death and myst effects use local adaptations of the captured templates. Random particles use repeatable samples. Damage values appear rounded down and a raw zero displays as Miss. The lab preserves unrounded observations in the trace. The eastward unarmed example also shows the temporary Hunting meter and 21% food from the status update. The unarmed effect supplies direction and the swish cue only. Its directional flash is an estimate. Audio cues are labels only.</p>
+<p><strong>Map coverage</strong> spans x 12–47 and y 16–41 in a 50 × 50 zone. The 936 recorded cells retain terrain, object layers and collision. Hatched tiles are unobserved and stay blocked until painted. Towers jumps to the eastern edge. Use Follow to return.</p>
+<p><strong>Sprite catalog</strong> uses the names and signed IDs in the build list and inventory. Pick a weapon, add supplies or paint a sprite. Except for captured composites, a placed preview uses the icon and an estimated collision rule. Use Block only or Unblock only to override it. The catalog displays recipes but does not manufacture items.</p>
+<p><strong>Controls.</strong> Move with WASD or the arrow keys. Ctrl and a direction turn in place. Hold Space or the action button to repeat. Release before 2.5 seconds to stop. After a longer hold, releasing locks the action on. Tap Space again or move to unlock. Shift requests pickup. Tab opens the 75-slot bag. Click the left or right side of the page number to change pages. Numbers 1–9 use items. Drag between bag slots to swap, double click to use, or right click to drop. Sprite catalog can load the observed login or post-shot inventory and associated step time. These options replace this player’s bag. The first nine slots stay bound to the number keys. In Lab, I opens player settings and B or M opens map tools.</p>
+<p><strong>Cast timing.</strong> Q, E, R, T and F trigger the first five ability slots. Click the others. The experiment exposes up to eight slots. Under Edit, set a spell level to zero to disable it, or move spells up and down. Input delay schedules your input. Response ms controls how long the local model takes to answer it. A button can be clicked again before a response arrives. The client starts the overlay on confirmation and checks it every 100 ms. Waiting requests appear above the log.</p>
+<p><strong>Manual confirmation.</strong> Select this mode before requesting an ability. Step time, then Confirm or Reject. Confirm starts the client cooldown only. There is no invented hit, cost, displacement or spell effect. Player movement still runs. Switch modes after Reset for a clean comparison. Logs include the frame, request and response times. Enable frame samples to record position, foot, pose, cooldowns and action state. Export keeps the latest 10,000 events at most.</p>
+<p><strong>Timeline.</strong> Open Timeline and choose Example · Dash to inspect an illustrative sequence, or add your own observations. Use current scene captures positions, players, map, frame rate and calibration. Arm from zero resets to that snapshot and starts in Manual mode. P runs the clock. Re-arm to repeat. Trials use time in milliseconds. Terrain overlays, custom PNGs, active statuses, loose items, cooldowns and movement in progress are excluded. Export a trial to preserve it. Timeline rows survive switching maps until you replace the starting scene.</p>
+<p><strong>Source and limits.</strong> The uploaded JavaScript names 5.1.2 as its fallback version. This build uses its entity movement and occupancy checks, layered player assembly, status and HP bars, inventory slots, action controls, ability buttons and effect particle loop. A Canvas adapter supplies rendering and a pausable clock. The renderer is local. Full maps, sound files, some effect templates and persistent server state are absent. This is a combat test scene. Login, remote networking, chat, quests, economy, character progression and the rest of the full game are outside this build.</p>
+<p><strong>Calibration</strong> uses your 407 ms step time, max-level spell order, six icons and six cooldowns. The defaults for Dash, Whirlwind, Disorient, Intimidate, Shell and Healing Rain are 2, 5, 10, 25, 60 and 60 seconds. The login values take priority over the wiki. Secondary spell values draw on the Mystera Legacy Wiki Abilities tables. The eight spell animations use the supplied templates. Damage, defenses, collision duration, unobserved tiers and timing between packets are estimates. The secondary Frostbite and Firewall icons are placeholders. Healing Rain uses a fraction of maximum HP. Shell leaves a minimum of 1 damage. Buff icons, experience, food and bag effects are illustrative. No live server, sound playback, equipment bonuses, critical hits, dodging or creature AI.</p>
+<p><strong>Maps and art.</strong> Both Gale presets use 6,076 marked cells from Personal Base Gale + UG in the 500 × 500 planner. Blank cells use grass. Face a gate and press Space or Action to toggle it. The builder and their team have access. Imported gates without owners default to the first player. Place bellows beside a bloomery and use Action to pump. Towers are obstacles. Stairs and recall tiles are markers. Pan by dragging after selecting Pan. Follow returns to your character. Pause to place a player. Edit map to paint walls. The editor uses the earlier lab’s map format with optional loadouts and tint values. Art &amp; maps contains both sprite sheets, custom colors and the map image alignment tool.</p>
+<p><strong>Player settings</strong> are saved per scenario when you click Apply. Click an inactive spell to open its level selector. Use Max all spells to enable all eight. Reorder them for the five keyboard slots. Reset keeps edits and clears combat progress. Replay shows the original captured example. Defaults clears the saved setup for this scenario.</p>
+<p><strong>Save setup</strong> takes a new snapshot of the current positions, resources, inventory and map. The last edited scenario opens when you return to the same file in the same browser with site storage available. If storage is blocked, changes last for this tab. Use World maps to export a portable JSON copy. Rules and custom PNGs stay separate.</p>
+<p class="small">Mechanic references · Mystera Legacy Player Guide, Active Abilities Patch (2017), Snake Pit Boss update (2018), New Ability Book update (2019), Plus One Ability, Plus Zero Slots (2024). See www.mysteralegacy.com/mystera-legacy-players-guide/ for the general ability descriptions.</p>
+<form method="dialog"><button class="green">Close</button></form></dialog>
+<dialog id="timeline">
+<div class="title"><h2>Experiment timeline</h2><button id="leaveLab">Close</button></div>
+<p class="small">Each row runs once at the first frame on or after its time. Times start at zero. Rows with equal times run in list order. Press sends a local cast request. Confirm and Reject answer the oldest matching request. Weapon FX uses the target saved in the starting scene and plays a visual without damage or ammo use. Position feeds a reported coordinate to the client’s player update routine, which can ignore small differences for the controlled player.</p>
+<div class="row"><button id="baseline">Use current scene</button><button id="demo">Example · Dash</button><button id="empty">Clear rows</button></div>
+<div class="warn" id="baseLabel"></div>
+<div class="row"><label>Time · ms<input type="number" id="atTime" step="1" min="0" max="600000" value="0"></label>
+<label>Player<select id="whose"></select></label>
+<label>Event<select id="kindOf"><option value="press">Press</option><option value="accept">Confirm</option><option value="reject">Reject</option><option value="position">Position</option><option value="hp">Set HP</option><option value="effect">Sample FX</option><option value="control">Take control</option><option value="walk">Move one tile</option><option value="turn">Turn</option><option value="strike">Weapon FX</option></select></label>
+<label id="whichSpell">Ability<select id="eventSpell"></select></label>
+<label id="whichHP" hidden>HP<input id="eventHp" type="number" min="0"></label>
+<label id="whichX" hidden>X<input id="eventX" type="number" min="0"></label>
+<label id="whichY" hidden>Y<input id="eventY" type="number" min="0"></label>
+<label id="whichFacing" hidden>Facing<select id="eventFace"><option value="0">North</option><option value="1">East</option><option value="2">South</option><option value="3">West</option></select></label>
+<label id="whichPace" hidden>ms / tile<input id="eventPace" type="number" min="100" max="2000"></label>
+<button id="appendEvent">Add row</button></div>
+<div id="eventRows"></div>
+<p class="small">Arming replaces the scene with your timeline’s starting setup and clears the trace. It pauses at zero in Manual confirmation mode. Press P to run, or step one frame at a time. Sample FX uses the calibrated illustration for that spell. No model damage or automatic combat is applied.</p>
+<div class="row"><button class="green" id="arm">Arm from zero</button><button id="exportTrial">Export trial</button><button id="importTrial">Load trial</button><input id="trialFile" type="file" accept=".json" hidden></div>
+<div class="warn" role="status" id="eventMsg"></div></dialog>
+<dialog id="editor" aria-labelledby="editTitle"><form id="editForm" autocomplete="off">
+<h2 class="settingsTitle" id="editTitle">Player settings<span id="editingName"></span></h2>
+<div class="editorBody"><section>
+<div class="sectionRow"><h3>Character</h3><button type="button" id="refillStats" title="Fill health and raise myst to at least 2,000">Refill HP &amp; myst</button></div><div class="fields">
+<label>Name<input id="name" required maxlength="12" pattern=".*\S.*"></label><label>Controller<select id="auto"><option value="0">Manual</option><option value="1">Auto</option></select></label>
+<label>Team / Tribe<select id="team"><option>Jade</option><option>Ember</option><option>Indigo</option><option>Gold</option><option>Rose</option><option>Sky</option></select></label>
+<label>Step time (ms)<input id="pace" type="number" min="100" max="2000" required></label>
+<label>Max HP<input id="max" type="number" min="1" max="9999" required></label><label>Current HP<input id="hp" type="number" min="0" max="9999" required></label>
+<label>Attack<input id="atk" type="number" min="1" max="999" required></label><label>Defense<input id="def" type="number" min="0" max="999" required></label>
+<label>Myst<input id="myst" type="number" min="0" max="99999" required></label><label>Facing<select id="face"><option>North</option><option>East</option><option>South</option><option>West</option></select></label>
+</div><details id="rangesPanel"><summary>Weapon ranges and trail</summary><p class="estimate">Circular range in tiles. The vertical cap can shorten a bow’s reach north and south.</p><div class="fields">
+<label>Simple Bow · radius<input id="bowRange" min="1" max="16" step="any" type="number" required></label>
+<label>Short Bow · radius<input id="shortRange" min="1" max="16" step="any" type="number" required></label>
+<label>Simple Bow · vertical cap<input id="bowVertical" min="1" max="16" step="any" type="number" required></label>
+<label>Short Bow · vertical cap<input id="shortVertical" min="1" max="16" step="any" type="number" required></label>
+<label>Basic Whip · radius<input id="whipRange" min="1" max="16" step="any" type="number" required></label>
+<label>Chain Whip · radius<input id="chainRange" min="1" max="16" step="any" type="number" required></label>
+<label>Trail color<input id="trail" type="color" value="#ffffff"></label><label class="checks"><input id="tintTrail" type="checkbox">Weapon trail</label>
+</div></details></section>
+<section class="levelsPanel"><div class="sectionRow"><h3>Spell levels</h3><button id="maxSpells" type="button">Max all spells</button></div>
+<div id="sortList"></div>
+<p class="small" id="spellSummary"></p>
+<p class="small">Move spells up to bind Q, E, R, T or F. Click any active spell to cast it.</p>
+</section></div>
+<div class="row editActions"><button id="remove" class="red" type="button">Remove</button><div class="grow"></div><button type="button" class="ghost" id="cancel">Cancel</button><button class="green" type="submit">Apply</button></div></form></dialog>
+<script>@@js@@</script></body></html>
