@@ -28,7 +28,7 @@ function vaultRequest(method,...args){
   req.onerror=()=>reject(req.error)
  })
 }
-function addSnapshot(data,key,source){
+function addSnapshot(data,key,source,format){
  if(areaCopies.some(e=>e.key===key))return;
  // Copies from a previous session can also be present in the new build.
  if(source==='Browser'&&areaCopies.some(e=>e.source==='Included'&&e.key===snapshotName({key,name:data.sceneName})))return;
@@ -37,12 +37,12 @@ function addSnapshot(data,key,source){
   if(old>=0)areaCopies.splice(old,1)
  }
  importState(data,true);
- areaCopies.unshift({data,key,name:data.sceneName||'Imported map',source})
+ areaCopies.unshift({data,key,name:data.sceneName||'Imported map',source,format})
 }
 async function loadLibrary(){
  let errors=0;
  for(let [file,data] of bundledMaps){
-  try{addSnapshot(data.format==='ml-map/1'?mergeCaptures([data]):data,file,'Included')}catch{errors++}
+  try{addSnapshot(unpackMap(data),file,'Included',data.format)}catch{errors++}
  }
  if(window.indexedDB)try{
   for(let {data,key} of await vaultRequest('getAll')){
@@ -114,8 +114,7 @@ async function connectFolder(previous=null){
    if(h.kind!=='file'||!file.endsWith('.json'))continue;
    try{
     const f=await h.getFile();if(f.size>64000000)throw Error();
-    let data=JSON.parse(await f.text());
-    if(data.format==='ml-map/1')data=mergeCaptures([data]);
+    const data=unpackMap(JSON.parse(await f.text()));
     importState(data,true);
     loaded.push([file,data])
    }catch{failed++}

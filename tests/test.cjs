@@ -1,5 +1,25 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),canv=require('@napi-rs/canvas');
 const file=fs.readFileSync('dist/Mystera-Client-Lab.html','utf-8'),code=file.split('<script>')[1].split('</script>')[0];
+// The native test canvas copies the entire source canvas per draw. Cache
+// 32px crops from the two immutable scaled sprite sheets to avoid copying
+// four megabytes per tile. Browser rendering uses its own canvas implementation.
+const atlasCrops=new WeakMap();
+const proto=Object.getPrototypeOf(canv.createCanvas(1,1).getContext('2d'));
+const drawImage=proto.drawImage;
+proto.drawImage=function(source,...args){
+ if(args.length===8&&source.width===512&&source.height===2048&&source.getContext&&args[2]===32&&args[3]===32){
+  let crops=atlasCrops.get(source);
+  if(!crops)atlasCrops.set(source,crops=new Map());
+  const [x,y]=args,key=y*512+x;
+  if(!crops.has(key)){
+   const tile=canv.createCanvas(32,32);
+   tile.getContext('2d').putImageData(source.getContext('2d').getImageData(x,y,32,32),0,0);
+   crops.set(key,tile)
+  }
+  return drawImage.call(this,crops.get(key),...args.slice(4))
+ }
+ return drawImage.call(this,source,...args)
+};
 let nodes={};
 class Item{
 constructor(){this.style={setProperty:()=>{}};this.classList={toggle:()=>{},add:()=>{},remove:()=>{}};this.children=[];this.items={};this.selectedIndex=0;this.value='0';this.checked=false}

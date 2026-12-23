@@ -1,5 +1,6 @@
 [
   "simulation.js",
+  "biomes.js",
   "layers.js",
   "map-editor.js",
   "client.js",

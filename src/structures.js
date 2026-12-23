@@ -30,9 +30,10 @@ function linkAt(k,id){
  return null
 }
 function structureAt(k,v){
- if(stacks.has(k))return {base:floors.get(k)??21,parts:stacks.get(k),label:'Captured'};
+ const floor=floors.get(k)??baseFloor(k);
+ if(stacks.has(k))return {base:floor??21,parts:stacks.get(k),label:'Captured'};
  let m=modelFor(v),id=spriteFor(v),gate=gates.get(k);
- if(floors.has(k))m={...(m||{parts:[],label:mapCodes[v]||'Ground'}),base:floors.get(k)};
+ if(floor!==undefined)m={...(m||{parts:[],label:v&&mapCodes[v]?mapCodes[v]:'Ground'}),base:floor};
  if(!m)return m;
  if(gate?.open)return {...m,parts:[],label:m.label+' · Open'};
  if(gate&&gateSprites.has(id)){
@@ -91,7 +92,7 @@ function drawBase(g,x,y,k,v,b){
  }
  if(!m)return false;
  Client.tileAt(g,'tile16',flipTile&&altTiles[m.base]!==undefined?altTiles[m.base]:m.base,i,j);
- if(v>=99&&v<1000||stacks.has(k))Client.edge(g,x,y);
+ if(v>=99&&v<1000||stacks.has(k)||groundBands.length)Client.edge(g,x,y);
  for(let [id,dx,dy,f] of m.parts)if(!stacks.has(k)&&!f&&inside(x+dx,y+dy)){
   if(gates.get(k)?.side){g.save();g.translate(i+16,j+16);g.rotate(Math.PI/2);signedTile(g,id,-16,-16);g.restore()}
   else signedTile(g,id,i+dx*32,j+dy*32)

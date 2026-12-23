@@ -1,0 +1,7 @@
+{
+  "format": "lab-terrain/1",
+  "name": "Galebrook",
+  "W": 500,
+  "H": 500,
+  "groundBands": [[100, "snow"], [400, "grass"], [500, "sand"]]
+}

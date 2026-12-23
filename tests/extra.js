@@ -16,10 +16,10 @@ play(true);tick();let t=clock;changeView(true);assert.equal(clock,t);assert(run)
 editing(true);changeView(true);assert(!editWalls);changeView(false);assert(editWalls);editing(false);
 logpass('running view switches preserve time, paused brush restored');
 let store=new Map();window.localStorage={get length(){return store.size},key(i){return [...store.keys()][i]},getItem(k){return store.get(k)},setItem(k,v){store.set(k,v)}};
-areaCopies.length=0;openWorld();assert.equal(picked.i,8);assert.equal(picked.data.terrain.length,cross.cells.length);assert.equal(atlasEntries.length,19);
+areaCopies.length=0;openWorld();assert.equal(picked.i,8);assert.equal(picked.data.terrain.length,cross.cells.length);assert(atlasEntries.some(o=>o.i===4));
 $('saveName').value='Checkpoint';keepArea();assert.equal(areaCopies.length,1);assert.equal(store.size,1);
 areaCopies.length=0;readCopies();assert.equal(areaCopies.length,1);
-$('findArea').value='newbie';fillAreas();assert.equal(picked.name,'Newbie Village');startRegion();
+$('findArea').value='Newbie Village';fillAreas();assert.equal(picked,blankEntry);assert.equal($('zoneName').value,'Newbie Village');startRegion();
 assert.equal(sceneName,'Newbie Village');assert(!partial&&!missing(0)&&W===50&&H===50);assert(!block(4,4));assert.equal(terrain.size,0);assert(editWalls);
 assert(previousMap.data.terrain.length===cross.cells.length);
 openWorld();openRegion(areaCopies.find(e=>e.name==="Checkpoint"));assert.equal(terrain.size,cross.cells.length);assert.equal(partial,crossLayout.partial);assert.equal(sceneName,'Checkpoint');

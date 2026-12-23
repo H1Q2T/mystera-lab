@@ -10,12 +10,12 @@ function build(root=__dirname,token=null){
  const shelf=fs.readdirSync(path.join(root,'maps'),{withFileTypes:true})
   .filter(e=>e.isFile()&&e.name.endsWith('.json')).map(e=>e.name).sort().map(f=>{
    const data=JSON.parse(read('maps/'+f));
-   if(data.v!==2&&data.format!=='ml-map/1')throw Error('Unsupported map '+f);
+   if(data.v!==2&&!['ml-map/1','lab-terrain/1'].includes(data.format))throw Error('Unsupported map '+f);
    return [f,data]
   });
  const startup=fs.existsSync(path.join(root,'maps/STARTUP'))?read('maps/STARTUP').trim():'';
  if(startup&&!shelf.some(([file])=>file===startup))throw Error('Missing startup map '+startup+'. Restore it or clear maps/STARTUP.');
- const values={calibration:safe(readSprites(root)),gale:seed('galebrook'),cross:seed('crossroads'),shelf:safe(shelf),sprites:safe(pictures),startup:safe(startup),project:safe(token)};
+ const values={calibration:safe(readSprites(root)),gale:seed('galebrook'),cross:seed('crossroads'),shelf:'JSON.parse('+safe(JSON.stringify(shelf))+')',sprites:safe(pictures),startup:safe(startup),project:safe(token)};
  const code=JSON.parse(read('src/order.json')).map(f=>read('src/'+f)).join('')
   .replace(/@@(calibration|gale|cross|shelf|sprites|startup|project)@@/g,(_,name)=>values[name]);
  new (require('node:vm').Script)(code);

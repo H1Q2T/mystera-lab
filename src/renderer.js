@@ -1,4 +1,4 @@
-function terrainSprite(k){if(floors.has(k))return floors.get(k);let v=terrain.get(k)||0,m=modelFor(v);if(m)return m.base;if(missing(k))return 0;if(!v&&wall.has(k)&&W===17)return layoutSheet[1];return furniture.has(v)?v===24||v===22?10:21:assign[v]?.[0]==='tile16'?assign[v][1]:layoutSheet[v]}
+function terrainSprite(k){const floor=floors.get(k)??baseFloor(k);if(floor!==undefined)return floor;let v=terrain.get(k)||0,m=modelFor(v);if(m)return m.base;if(missing(k))return 0;if(!v&&wall.has(k)&&W===17)return layoutSheet[1];return furniture.has(v)?v===24||v===22?10:21:assign[v]?.[0]==='tile16'?assign[v][1]:layoutSheet[v]}
 function ground(g,x,y){
  let k=idOf(x,y),v=terrain.get(k)||0,b=wall.has(k),i=x*32,j=y*32;
  if(!inside(x,y)){rect(g,'#000',i,j,32,32);Client.tileAt(g,'tile16',16,i,j);return}

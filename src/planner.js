@@ -66,7 +66,12 @@ function csvGrid(text){
 }
 function readPlanner(grid,name){
  if(grid[0]?.[0]==='ML-LAYERS-1'){
-  let [,w,h,partial]=grid[0],d=transferBase(+w,+h,name);d.partial=partial==='1';
+  let [,w,h,partial,...bands]=grid[0],d=transferBase(+w,+h,name);d.partial=partial==='1';
+  if(bands.length){
+   d.groundBands=bands.map(s=>{const [end,kind]=s.split('=');return [+end,kind]});
+   mapCheck(validateBands(d.groundBands,d.H)&&!d.partial,'Invalid terrain bands.');
+   d.mapKind='game'
+  }
   for(let [x,y,v,f,b] of grid.slice(2)){
    if(x===''&&y==null)continue;
    mapCheck(/^\d+$/.test(x)&&+x<d.W&&/^\d+$/.test(y)&&+y<d.H&&/^\d+$/.test(v)&&/^[01]$/.test(b),'Invalid layer row.');

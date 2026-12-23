@@ -1,0 +1,7 @@
+{
+  "format": "lab-terrain/1",
+  "name": "Wellington",
+  "W": 500,
+  "H": 500,
+  "groundBands": [[500, "grass"]]
+}

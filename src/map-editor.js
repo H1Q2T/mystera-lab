@@ -5,18 +5,18 @@ function option(id,v,t){let opt=document.createElement('option');opt.value=Strin
 for(let i=0;i<mapCodes.length;i++){option('kind',i,mapCodes[i]);option('brush',i,mapCodes[i])}
 option('brush',32,'Erase floor only');option('brush',30,'Block only');option('brush',31,'Unblock only');$('brush').value=1;$('kind').value=1;$('brush').onchange=()=>paintID=Number($('brush').value);
 function newWorld(i){
-partial=i===8&&crossLayout.partial;sceneName=setupName(i);
+groundBands=[];partial=i===8&&crossLayout.partial;sceneName=setupName(i);
 W=i===8?50:i>=9?17:i>=4?500:17;H=i===8?50:i>=9?9:i>=4?500:9;terrain.clear();floors.clear();stacks.clear();historyMap=[];skins={};photo=null;pendingPhoto=null;$('align').hidden=true;$('applyPic').disabled=true;$('picstatus').textContent='';showBlocks=false;$('showBlocks').classList.remove('lit');
 if(i===4||i===5){for(let j=0;j<78;j++)for(let x=0;x<182;x++){
 let t=parseInt(planRows[j][x],32);if(!t)continue;let k=idOf(x+43,j+321);terrain.set(k,t);if(underGroup(t)>=0)floors.set(k,526);if(blockedCodes.has(t))wall.add(k)}
 let x=i===4?82:161,y=i===4?342:380;ps[0].x=x-2;ps[1].x=x+2;ps[0].y=ps[1].y=y}
 makeScene(i);if(i===6){ps[0].x=6;ps[1].x=10;ps[1].auto=0}
 for(let p of ps)skins[p.id]={...autoLook(),body:'b'+((p.id-1)%9+1),coat:'c'+([4,8,7,9,13,16][(p.id-1)%6])+'_a',hair:'h'+([1,4,10,3,7,17][(p.id-1)%6])+'_a',hairColor:p.team===0?'#ab7647':'#4a2d22',eyeColor:'#639c92'};syncMap()}
-function hasStairs(){return W===500&&H===500&&terrain.has(idOf(82,342))&&terrain.has(idOf(161,380))}
+function hasStairs(){return W===500&&H===500&&terrain.get(idOf(82,342))===22&&terrain.get(idOf(161,380))===22}
 function syncMap(){
  $('chooseMap').textContent=sceneName+' ▾';
  if($('preset').options)$('preset').options[7].textContent=$('preset').selectedIndex===7?sceneName:'Imported map';
- $('areasBtn').title='World maps · '+sceneName;camX=camY=0;follow=true;pan=false;historyMap=[];$('nav').hidden=W===17&&H===9;$('siteA').hidden=$('siteB').hidden=!hasStairs();$('pan').classList.remove('lit');$('center').classList.add('lit');focusPlayer()}
+ $('areasBtn').title='World maps · '+sceneName;camX=camY=0;follow=true;pan=false;historyMap=[];$('nav').hidden=W===17&&H===9;$('siteA').hidden=$('siteB').hidden=$('focusMap').hidden=!hasStairs();$('pan').classList.remove('lit');$('center').classList.add('lit');focusPlayer()}
 function locate(x,y){camX=Math.max(0,Math.min(W-17,Math.round(x)-8));camY=Math.max(0,Math.min(H-9,Math.round(y)-4));aim=null}
 function focusPlayer(){if(player())locate(player().x,player().y)}
 function lockCam(v){follow=v;$('center').classList.toggle('lit',v)}
@@ -38,6 +38,7 @@ $('showBlocks').onclick=()=>{showBlocks=!showBlocks;$('showBlocks').classList.to
 function drawAtlas(all){
 let o=$('overview'),g=o.getContext('2d');mapBox=all?[0,0,W,H]:[38,316,192,88];let [x,y,w,h]=mapBox;let zoom=Math.max(1,Math.floor(560/Math.max(W,H)));o.width=all?W*zoom:768;o.height=all?H*zoom:352;
 let sx=o.width/w,sy=o.height/h;rect(g,partial?'#101b25':'#1f332d',0,0,o.width,o.height);
+drawBands(g,groundBands,-x*sx,-y*sy,W*sx,sy);
 for(let [k,v] of terrain)rect(g,v===99?mapColor(floors.get(k),wall.has(k)):shades[v]||(modelFor(v)?.label&&v<1000?"#dfa663":wall.has(k)?"#59635c":"#4d9763"),(k%W-x)*sx,(Math.floor(k/W)-y)*sy,sx,sy);
 for(let k of wall)if(!terrain.has(k))rect(g,'#9b9d92',(k%W-x)*sx,(Math.floor(k/W)-y)*sy,sx,sy);
 for(let p of ps)ring(g,col(p),(p.x-x+.5)*sx,(p.y-y+.5)*sy,all?3:6,2);
@@ -97,7 +98,7 @@ for(let id of ['ox','oy','pixels','cropX','cropY'])$(id).oninput=calibrate;
 $('picture').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>64000000)throw Error();pendingPhoto=await createImageBitmap(f);calibrate()}catch{$('picstatus').textContent='Could not read the PNG. Select a smaller image.'}e.target.value=''};
 $('applyPic').onclick=()=>{let m=calibrate();if(!m)return;photo=m;visit(m.x+Math.min(8,m.w/2),m.y+Math.min(4,m.h/2));$('art').close();log(null,'Map image placed. Use Block only in Edit map to trace collision.')};
 $('removePic').onclick=()=>{photo=null;pendingPhoto=null;$('align').hidden=true;$('applyPic').disabled=true;$('picstatus').textContent='Image cleared.'};
-function exportState(){return {v:2,simulation:true,mapKind,W,H,sceneName,partial,floors:[...floors],stacks:[...stacks],gates:[...gates],terrain:[...terrain],blocks:[...wall],skins,assign,players:ps.map(p=>{let {name,team,x,y,auto,face,pace,max,hp,myst,atk,def,lv,id}=p;return {name,team,x,y,auto,face,pace,max,hp,myst,atk,def,lv,id,order:p.order,bowRange:p.bowRange,shortRange:p.shortRange,bowVertical:p.bowVertical,shortVertical:p.shortVertical,whipRange:p.whipRange,chainRange:p.chainRange,lockOn:p.lockOn??null,trail:p.trail,bag:bagFor(p)}})}}
+function exportState(){return {v:2,simulation:true,mapKind,W,H,sceneName,partial,groundBands,floors:[...floors],stacks:[...stacks],gates:[...gates],terrain:[...terrain],blocks:[...wall],skins,assign,players:ps.map(p=>{let {name,team,x,y,auto,face,pace,max,hp,myst,atk,def,lv,id}=p;return {name,team,x,y,auto,face,pace,max,hp,myst,atk,def,lv,id,order:p.order,bowRange:p.bowRange,shortRange:p.shortRange,bowVertical:p.bowVertical,shortVertical:p.shortVertical,whipRange:p.whipRange,chainRange:p.chainRange,lockOn:p.lockOn??null,trail:p.trail,bag:bagFor(p)}})}}
 $('outMap').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(exportState())],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='Spell-Lab-Map.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 function importState(d,validateOnly=false,storedIndex=null,selected=null){
 function ok(t){if(!t)throw Error('Invalid map data')}
@@ -133,7 +134,7 @@ for(let p of fresh)if(!fresh.some(q=>q.id===p.lockOn&&q!==p&&q.hp))p.lockOn=null
   ok(!seen.has(k)&&gateSprites.has(spriteFor(observed.get(k)))&&g&&num(g.owner,1,999999)&&num(g.tribe,0,5)&&typeof g.open==='boolean'&&typeof g.side==='boolean'&&g.open!==walls.has(k));seen.add(k)
  }
 }
-if(validateOnly)return true;mapKind=kindOf(d,storedIndex);partial=clipped;sceneName=d.sceneName?.trim()||(clipped?'Crossroads':'Imported map');bagState=profileBags;W=d.W;H=d.H;ps=fresh;uid=Math.max(...ids);chosen=ps.some(p=>p.id===selected)?selected:ps[0].id;terrain=new Map(d.terrain);wall=walls;floors=new Map(d.floors);stacks=new Map(d.stacks);loadGates(d.gates??[]);for(let g of gates.values())uid=Math.max(uid,g.owner);skins=looks;assign=clean;photo=null;pendingPhoto=null;$('align').hidden=true;$('applyPic').disabled=true;$('picstatus').textContent='';activePreset=storedIndex??7;$('preset').selectedIndex=activePreset;customSetup=storedIndex!==null;replayingOriginal=false;noteSave('');snapshot();restore();if(storedIndex===null)log(null,'Map loaded. Reapply image files separately.')}
+if(validateOnly)return true;mapKind=kindOf(d,storedIndex);partial=clipped;groundBands=d.groundBands??[];sceneName=d.sceneName?.trim()||(clipped?'Crossroads':'Imported map');bagState=profileBags;W=d.W;H=d.H;ps=fresh;uid=Math.max(...ids);chosen=ps.some(p=>p.id===selected)?selected:ps[0].id;terrain=new Map(d.terrain);wall=walls;floors=new Map(d.floors);stacks=new Map(d.stacks);loadGates(d.gates??[]);for(let g of gates.values())uid=Math.max(uid,g.owner);skins=looks;assign=clean;photo=null;pendingPhoto=null;$('align').hidden=true;$('applyPic').disabled=true;$('picstatus').textContent='';activePreset=storedIndex??7;$('preset').selectedIndex=activePreset;customSetup=storedIndex!==null;replayingOriginal=false;noteSave('');snapshot();restore();if(storedIndex===null)log(null,'Map loaded. Reapply image files separately.')}
 $('mapFile').onchange=async e=>{try{let f=e.target.files[0];if(f.size>64000000)throw Error();acceptImport(JSON.parse(await f.text()));$('mapStatus').textContent='Imported.';$('art').close()}catch{$('mapStatus').textContent='Choose a map JSON exported from this lab.'}e.target.value=''};
 function preview(time){if(!$('art').open)return;let g=$('preview').getContext('2d');g.clearRect(0,0,96,68);avatar(g,player(),48,42,Math.floor(time/1250)%4,[1,0,1,2][Math.floor(time/220)%4])}
 

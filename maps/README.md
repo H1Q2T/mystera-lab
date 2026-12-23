@@ -8,7 +8,24 @@ Use **Start Lab.cmd** from the repository root on Windows or **npm start** on ot
 - Commit the JSON files and STARTUP together, then push to the private repository. A fresh checkout builds them into the standalone HTML and project mode. Deleting a tracked JSON file takes that copy out of future builds. Clear or change its startup selection first.
 - To migrate from an older HTML file, use Export JSON there. Open that JSON through Map transfer in project mode. The local browser and the standalone page can have different storage.
 
-The build reads Lab v2 snapshots and ml-map/1 captures from JSON files directly in this directory. Raw captures use the lab's starting roster. For stable player loadouts, save a Lab snapshot. Custom PNG replacements remain separate. The seeds directory contains the built-in Crossroads capture and Galebrook plan. Practice scenes and animation examples live in src/.
+The build reads Lab v2 snapshots, ml-map/1 captures and lab-terrain/1 maps from JSON files directly in this directory. Raw captures use the lab's starting roster. For stable player loadouts, save a Lab snapshot. Custom PNG replacements remain separate. The seeds directory contains the built-in Crossroads capture and Galebrook plan. Practice scenes and animation examples live in src/.
+
+## Included maps
+
+The 32 captures from Maps.zip keep their original filenames and contents. Arbitrary names and custom snapshots still work in this directory. The In-game selector sorts by name and shows capture coverage. The shaded cells inside a partially recorded zone stay blocked until you add observations or paint them. Players start on recorded, walkable cells near the mapped area’s center. No connections between zones are assumed.
+
+To update one capture, replace its JSON with a more complete capture of that same zone and depth. To keep observations from both files, open them together in **Map transfer** with the newer one last, then save the merged snapshot. Commit the new or changed file. **Set startup** also works on the included project maps.
+
+**Galebrook** and **Wellington** use compact terrain descriptions. Each pair in `groundBands` gives the first row after a band and its terrain. Coordinates start at zero.
+
+| Zone | Rows | Terrain |
+| --- | --- | --- |
+| Galebrook | 0–99 | Snow |
+| Galebrook | 100–399 | Grass |
+| Galebrook | 400–499 | Sand |
+| Wellington | 0–499 | Grass |
+
+The sprite variants come from the supplied terrain sheet and depend on the tile position. Their exact distribution is simulated. Floor and structure edits sit above this terrain. Erasing a floor reveals the original ground. JSON saves and layered CSVs retain the bands. The separate Galebrook spreadsheet plan remains under **Excel maps**.
 
 ## Crossroads
 

@@ -1,7 +1,8 @@
 function mapCheck(ok,message='Invalid map data'){if(!ok)throw Error(message)}
 function transferBase(W,H,name){
  mapCheck(Number.isInteger(W)&&Number.isInteger(H)&&W>=17&&H>=9&&W<=500&&H<=500,'Supported size is 17×9 through 500×500.');
- return {...structuredClone(exportState()),W,H,mapKind:"excel",sceneName:String(name||'Imported').trim().slice(0,60),partial:false,
+ const {players,skins}=exportState();
+ return {v:2,simulation:true,...structuredClone({players,skins}),W,H,mapKind:"excel",sceneName:String(name||'Imported').trim().slice(0,60),partial:false,
   floors:[],terrain:[],stacks:[],blocks:[],assign:{},gates:[]}
 }
 function spawnOnMap(d){
@@ -48,7 +49,7 @@ function captureLayers(list){
  return d
 }
 function exportGrid(){
- let rows=['ML-LAYERS-1,'+W+','+H+','+Number(partial),'x,y,brush,floor,blocked'];
+ let rows=[['ML-LAYERS-1',W,H,Number(partial),...groundBands.map(([end,kind])=>end+'='+kind)].join(','),'x,y,brush,floor,blocked'];
  for(let k=0;k<W*H;k++){
   if(!terrain.has(k)&&!floors.has(k)&&!wall.has(k))continue;
   rows.push([k%W,Math.floor(k/W),terrain.get(k)||0,floors.get(k)??'',+wall.has(k)].join(','))
@@ -62,7 +63,7 @@ function bindExchange(){
  function preview(data,label,n){
   if(n!==seq)return;
   importState(data,true);candidate=data;$('acceptMap').disabled=false;
-  say(data.sceneName+' · '+data.W+' × '+data.H+' · '+data.terrain.length+' mapped cells · '+(data.floors?.length||0)+' floor entries · '+label)
+  say(data.sceneName+' · '+data.W+' × '+data.H+' · '+mappedTiles(data)+' mapped cells · '+(data.floors?.length||0)+' floor entries · '+label)
  }
  function fail(e,n){if(seq===n)say(e.message||'Cannot read map.')}
  function readText(text,name,n){
@@ -72,6 +73,7 @@ function bindExchange(){
   preview(data,label,n)
  }
  function json(items,n){
+  if(items.length===1&&items[0].format==='lab-terrain/1')return preview(terrainMap(items[0]),'Terrain map',n);
   if(items.length===1&&items[0].v===2)return preview(items[0],'Lab JSON',n);
   let d=mergeCaptures(items);
   preview(d,Math.round(10000*d.terrain.length/(d.W*d.H))/100+'% explored · unknown tiles stay blocked',n)

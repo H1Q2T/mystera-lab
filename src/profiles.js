@@ -5,7 +5,7 @@ function noteSave(label){
  $('stock').hidden=activePreset===7||!label;
 }
 function savedProfile(){
- let data={v:2,simulation:true,mapKind,sceneName,partial,W,H,assign:saved.assign||{},skins:savedSkins,
+ let data={v:2,simulation:true,mapKind,sceneName,partial,W,H,groundBands:saved.groundBands,assign:saved.assign||{},skins:savedSkins,
   floors:[...saved.floors],stacks:[...saved.stacks],gates:[...saved.gates],terrain:[...saved.terrain],blocks:[...saved.wall],players:saved.ps.map(q=>({...q,bag:savedBag[q.id]}))};
  return {version:1,chosen:saved.chosen,data}
 }

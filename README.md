@@ -39,6 +39,8 @@ Cooldown, damage, duration, frame count and other gameplay settings stay in the 
 
 ## Map library
 
+**World maps → In-game** includes the 32 supplied captures, Crossroads and two 500 × 500 terrain maps. Search by map name and select **Open in lab**. Percentages show the fraction of coordinates recorded. Unknown tiles stay blocked. **Excel maps → Galebrook · Base plan** still opens the original base with both entrances.
+
 World maps filters In-game captures, Excel plans, and Other practice maps and animation examples. Opening an import or creating a grid saves a snapshot. Use Save copy to preserve later edits or reclassify older files. Browser copies use IndexedDB with localStorage fallback. Older local saves remain readable at their original browser location.
 
 In the standalone HTML, **Link maps folder** lets you keep local JSON backups. **Back up browser maps** exports existing saves. Reconnect after a move or browser change. In project mode the local launcher writes directly to maps/. See [the map guide](maps/README.md) for migration, startup and Crossroads updates. Committing and pushing are separate Git actions.

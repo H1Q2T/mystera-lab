@@ -7,6 +7,7 @@ function underGroup(v){
  return [6,7,8,9,10,11,13,14,18,23,25,26,27,28,29].includes(v)?1:-1
 }
 function validateLayers(d,ok,num,size){
+ if(d.groundBands!==undefined)ok(validateBands(d.groundBands,d.H)&&(!d.groundBands.length||!d.partial));
  const seen=new Set();
  for(let [items,parts] of [[d.floors??[],false],[d.stacks??[],true]]){
   seen.clear();ok(Array.isArray(items)&&items.length<=size);
