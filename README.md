@@ -87,6 +87,25 @@ A lethal attack or damaging spell triggers the supplied death and myst return ef
 
 The source tables, uncertainties and citations are in config/players.json and the editor's **Data JSON** download. They include reference data beyond the combat model. There is no live progression service, crafting economy or complete food simulation. The UI uses a local Canvas adapter and approximate glyph spacing for the myst counter.
 
+### Armor and skills in 0.14
+
+The supplied **Armor**, **Character** and **Skills** wiki snapshots provide the following values. Current player observations take precedence for starting attack (1), the display-only speed cap (1750), skill count (37 including Logic and Whip), dagger behavior, and shield delays (500 ms for regular shields, 400 ms for Wooden Buckler, zero for Steel Targe).
+
+| Armor | Dodge modifier | Speed during combat | Mitigation per DEF at skill 100 | DEF cap at skill 100 |
+| --- | ---: | ---: | ---: | ---: |
+| Unarmored, including Feather Cape | +20 pp | 0 | 1.85% | 54 |
+| Light | +10 pp | 0 | 1.85% | 54 |
+| Medium | 0 | −50 | 2.25% | 44 |
+| Heavy | −20 pp | −100 | 3% | 34 |
+
+At skill 100, the stated defense thresholds take precedence over the rounded percentages. Intermediate skill scaling is still linear from 1.333% per DEF. Damage traces split normal and piercing damage before blocking. For example, 150 damage with 50% penetration against capped armor leaves 1 normal plus 75 piercing. A shield can reduce both components. The simulator then applies Shell and the PvP limit. Exact rounding and order still need measurements.
+
+The Skills snapshot gives all weapon skills +0.5 percentage points of precision per level, including clubs and hammers. Shield blocks log 10 base XP. Armor records 3 base XP per damage for the first 30 qualifying mob hits per fighter per reset. Training estimates combine character and gear XP bonuses additively and apply Serenity afterwards. These trace entries leave skill levels fixed. Enable **Logic myst buff** in Level & upgrades to preview the maze reward for the first 24 simulated hours.
+
+Stone Road and Gravel Road brushes and kits now paint a floor beneath structures. The model uses +150 for stone roads, +100 for gravel, +50 for floors and −200 for shallow water. Road terrain sprites 2 and 254 are inferred from the map captures and artwork. Movement traces include step time and food. The slow column measures speed points, while the other buff columns measure milliseconds.
+
+A hit puts both actors in combat for an estimated three seconds and interrupts Aloe. **Fight assumptions** has optional rates for regeneration, food consumption and starvation on successful steps, attacks and casts. All three default to zero because the wiki only bounds regeneration at 1% per action and starvation at 25% of max HP. Idle time, turns, and rejected actions do not trigger these changes.
+
 ### Combat calibration in 0.13
 
 The historical reference in config/players.json is overlaid by src/balance.js for gameplay and the Data JSON export. Base attack is 1, bare fighter myst is 25 and base critical chance is zero. Critical damage defaults to double. Per-hit PvP damage is capped at a quarter of target max HP, rounded down with a 1 HP minimum. NPC targets are exempt. Shield delays are additive before Quick (-100 ms). Bare fists retain the provisional 750 ms interval.

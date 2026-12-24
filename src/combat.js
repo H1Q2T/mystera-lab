@@ -99,7 +99,7 @@ function tryAttack(p,quiet=false){
   if(--bag[ammo].qty===0)bag[ammo]=null;
   if(p===player())Client.refreshBag()
  }
- p.cd[8]=clock+r.cd;
+ p.cd[8]=clock+r.cd;activity(p,'attack');
  Client.attackVisual(p,mode,id,to,p.trail||0);
  record('attack',p,{weapon:id,template:mode,target:q?.id??null,to,distance:q?separation(p,q):null,model:true});
  log(p,(isBow(id)?'fired an arrow':isWhip(id)?'used the whip':id?'swung '+recipeByID.get(id).n:'swung unarmed')+(q?' at '+q.name:' into empty space')+'.');
@@ -272,7 +272,7 @@ function tick(){
  if(!strict()&&p.auto&&!pending.some(a=>a.id===p.id)&&!p.goal&&clock>=p.next){p.next=clock+450;bot(p)}}
  Client.frameTick();closeVacated();
  if($('frames').checked){let reachable=attackCells(player());let states=ps.map(q=>{let e=Client.actor(q.id);return [q.id,q.x,q.y,e.spr.x,e.spr.y,e.dir,e.frame,e.foot,q.hp]});record('sample',player(),{...Client.state(),players:states,effects:Client.fxState(),weapon:weapon(player()),camera:Client.cameraPos(),
-  combat:ps.map(p=>({id:p.id,hp:p.hp,myst:p.myst,weapon:weapon(p),target:p.lockOn,remaining:p.cd.map(c=>Math.max(0,c-clock)),buffs:[p.shell,p.slow,p.mute,p.wind].map(c=>Math.max(0,c-clock))})),
+  combat:ps.map(p=>({id:p.id,hp:p.hp,myst:p.myst,weapon:weapon(p),target:p.lockOn,remaining:p.cd.map(c=>Math.max(0,c-clock)),food:p.food,stepMs:stepDuration(p),buffs:[Math.max(0,p.shell-clock),p.slow,Math.max(0,p.mute-clock),Math.max(0,p.wind-clock)]})),
   walls:fire.map(f=>[f.x,f.y,f.end-clock]),canHit:ps.filter(q=>q!==player()&&q.hp&&q.team!==player().team&&reachable.some(([x,y])=>x===q.x&&y===q.y)).map(q=>q.id)})}
  advancing=false
 }

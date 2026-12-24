@@ -3,6 +3,7 @@ const planRows=@@gale@@,blockedCodes=new Set([1,2,6,7,8,9,10,11,13,14,19,23,26,2
 let terrain=new Map(),assign={},skins={},camX=0,camY=0,follow=true,pan=false,showBlocks=false,historyMap=[],gesture=null,photo=null,art={},mapBox,viewMoved=false,paintID=1;
 function option(id,v,t){let opt=document.createElement('option');opt.value=String(v);opt.textContent=t;$(id).append(opt)}
 for(let i=0;i<mapCodes.length;i++){option('kind',i,mapCodes[i]);option('brush',i,mapCodes[i])}
+option('brush',33,'Stone road');option('brush',34,'Gravel road');
 option('brush',32,'Erase floor only');option('brush',30,'Block only');option('brush',31,'Unblock only');$('brush').value=1;$('kind').value=1;$('brush').onchange=()=>paintID=Number($('brush').value);
 function newWorld(i){
 groundBands=[];partial=i===8&&crossLayout.partial;sceneName=setupName(i);
@@ -107,7 +108,7 @@ ok(d.sceneName==null||(typeof d.sceneName==='string'&&d.sceneName.trim().length>
 ok(d.partial==null||typeof d.partial==='boolean');
 const clipped=d.partial??(d.W===50&&d.H===50);
 ok(d.v===2&&num(d.W,17,500)&&num(d.H,9,500)&&Array.isArray(d.players)&&num(d.players.length,1,6));let size=d.W*d.H;validateLayers(d,ok,num,size);
-ok(Array.isArray(d.terrain)&&Array.isArray(d.blocks)&&d.terrain.length<=size&&d.blocks.length<=size&&d.terrain.every(a=>Array.isArray(a)&&num(a[0],0,size-1)&&(num(a[1],1,29)||num(a[1],99,99+land.length)||num(a[1],1000,999+recipes.length)))&&d.blocks.every(k=>num(k,0,size-1)));
+ok(Array.isArray(d.terrain)&&Array.isArray(d.blocks)&&d.terrain.length<=size&&d.blocks.length<=size&&d.terrain.every(a=>Array.isArray(a)&&num(a[0],0,size-1)&&(num(a[1],1,29)||num(a[1],33,34)||num(a[1],99,99+land.length)||num(a[1],1000,999+recipes.length)))&&d.blocks.every(k=>num(k,0,size-1)));
 let clean={},looks={},busy=new Set(),ids=new Set(),walls=new Set(d.blocks);
 for(let [k,v] of Object.entries(d.assign||{})){ok(num(+k,0,29)&&Array.isArray(v)&&['tile16','item16'].includes(v[0])&&num(v[1],0,32767));clean[+k]=v}
 let observed=new Map(d.terrain);ok(observed.size===d.terrain.length);let profileBags={};let fresh=d.players.map((p,i)=>{

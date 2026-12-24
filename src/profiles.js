@@ -83,7 +83,7 @@ function saveRoster(kind,p,before){
   saved.ps.push(structuredClone(p));savedSkins[id]=structuredClone(skins[id]);savedBag[id]=structuredClone(bagFor(p))
  }else{
   let q=saved.ps[idx];
-  for(let k of ['name','team','pace','face','hp','max','atk','def','auto','myst','order','lv','trail','build','level','creature','tribe',...Object.keys(testRadii)]){
+  for(let k of ['name','team','pace','face','food','hp','max','atk','def','auto','myst','order','lv','trail','build','level','creature','tribe',...Object.keys(testRadii)]){
    if(!before||JSON.stringify(before[k])!==JSON.stringify(p[k]))q[k]=structuredClone(p[k])
   }
   if(p.build)savedBag[id]=structuredClone(bagFor(p));q.hp=Math.min(q.hp,q.max)

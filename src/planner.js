@@ -103,7 +103,7 @@ function readPlanner(grid,name){
   let raw=get(y+start,x+start);if(!raw||Number(raw)===0)continue;
   if(legacy&&raw.toLowerCase()==='hole'){approx.add('hole → stairs');d.terrain.push([x+y*w,22]);continue}
   let n=Number(raw),v=legacy?legacyMap[n]:n,k=x+y*w;
-  if(!Number.isInteger(v)||v<1||v>29&&v!==99){if(errors.length<4)errors.push(x+','+y+' ('+raw.slice(0,15)+')');continue}
+  if(!Number.isInteger(v)||v<1||v>29&&!(v in surfaces)&&v!==99){if(errors.length<4)errors.push(x+','+y+' ('+raw.slice(0,15)+')');continue}
   let f=surfaces[v]??group[underGroup(v)];
   if(legacy){
    if(n===18)f=1;if(n===19||n===10)f=526;

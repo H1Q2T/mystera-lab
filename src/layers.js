@@ -1,6 +1,6 @@
 // A floor entry stores the terrain-sheet ID independently of the object brush.
 let floors=new Map(), stacks=new Map();
-const surfaces={15:526,16:1,17:234,19:325,20:105,21:22};
+const surfaces={15:526,16:1,17:234,19:325,20:105,21:22,33:2,34:254};
 function underGroup(v){
  if([1,2,22,24].includes(v))return 0;
  if([3,4,5,12].includes(v))return 2;
@@ -26,7 +26,7 @@ function rememberCell(k){
 function paint(x,y){
  if(!inside(x,y))return;
  let k=idOf(x,y),old=terrain.get(k)||0;
- let v=({825:15,823:16,824:17})[recipes[paintID-1000]?.s]??paintID;
+ let v=({825:15,823:16,824:17,808:33,807:34})[recipes[paintID-1000]?.s]??paintID;
  let structure=!!old&&!(old in surfaces)&&old!==99||stacks.has(k);
  if(old>=100&&old<1000&&v!==32&&v!==30&&v!==31&&!floors.has(k)&&!stacks.has(k)){
   if(blockedCodes.has(v)&&on(x,y))return;

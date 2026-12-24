@@ -74,6 +74,8 @@ const models=new Map();
 for(let [code,id] of [...Object.entries(placed),...recipes.map((r,j)=>[1000+j,r.s])]){
  models.set(+code,{base:[22,24].includes(+code)?10:21,parts:composite.get(id)||[[id,0,0,0]],label:recipeByID.get(id).n})
 }
+models.set(33,{parts:[],base:surfaces[33],label:'Stone road'});
+models.set(34,{parts:[],base:surfaces[34],label:'Gravel road'});
 models.set(99,{parts:[],base:21,label:'Painted ground'});
 land.forEach((v,j)=>models.set(j+100,v));
 const modelFor=v=>v<30&&assign[v]?null:models.get(v);

@@ -1,15 +1,15 @@
 
 // Build edits live on a draft until Apply, just like spell slots.
-let draftBuild, tuningDraft;
+let draftBuild, tuningDraft, draftFood;
 function editBuild(p) {
- draftBuild=structuredClone(p.build);tuningDraft={...battleTuning};
+ draftFood=p.food??100;draftBuild=structuredClone(p.build);tuningDraft={...battleTuning};
  $('buildPanel').open=false;
  $('creatureMode').checked=p.creature==='Creeper';
  $('maxBuild').onclick=()=>{
-  draftBuild=newBuild();$('myst').value=defaultMyst;$('maxSpells').click();
+  draftFood=100;draftBuild=newBuild();$('myst').value=defaultMyst;$('maxSpells').click();
   $('creatureMode').checked=false;showBuild();calculateDraft(true)
  };
- $('baseBuild').onclick=()=>{draftBuild=newBuild(false);draftBuild.level=60;$('myst').value=25;showBuild();calculateDraft(true)};
+ $('baseBuild').onclick=()=>{draftFood=100;draftBuild=newBuild(false);draftBuild.level=60;$('myst').value=25;showBuild();calculateDraft(true)};
  $('exportNumbers').onclick=()=>download('Mystera-Player-Data.json',playerData);
  showBuild()
 }
@@ -23,7 +23,7 @@ function calculateDraft(fill=false){
 function previewBuild(){
  const b=draftBuild,s=derived(b),weapon=gearByName.get(b.gear.weapon.name);
  const req=Math.max(0,...equipped(b).map(a=>equipmentLevel(a)??0));
- $('buildInfo').textContent=s.armor+' · '+Math.min(100,s.def*s.rate).toFixed(1)+'% mitigation before penetration · '+s.interval+' ms · '+s.crit+'% crit · '+s.block+'% block · '+Math.min(100,s.piercing+s.innate)+'% pierce · '+s.speed+' speed.'+
+ $('buildInfo').textContent=s.armor+' · '+armorMitigation(s,+$('def').value).toFixed(1)+'% mitigation before penetration · '+s.profile.approx_def_for_full_mitigation_at_100+' DEF cap at skill 100 · '+s.interval+' ms · '+s.crit+'% crit · '+s.block+'% block · '+Math.min(100,s.piercing+s.innate)+'% pierce · '+s.speed+' speed · '+s.profile.wiki_combat_speed_delta+' armor speed modifier in combat.'+
   (playerData.weapon_classes[weapon?.category]?.two_handed?' Shield inactive with this weapon.':'')+
   (b.level<req?' Level '+req+' required in game. Lab permits testing below that level.':'')+
   (equipped(b).some(a=>equipmentLevel(a)==null)?' Some equip levels are unknown.':'');
@@ -47,6 +47,8 @@ function showBuild(){
  }
  const ranks=group('Level & upgrades');
  field(ranks,'Serenity in Wellington',!!b.serenity,'check',x=>b.serenity=x);
+ field(ranks,'Logic myst buff (24 h)',!!b.logicMyst,'check',x=>b.logicMyst=x);
+ field(ranks,'Food %',draftFood,100,x=>draftFood=x,0,'any');
  field(ranks,'Level',b.level,3000,x=>b.level=x);
  field(ranks,'Reincarnations',b.lives,1000,x=>b.lives=x);
  for(const u of progression)field(ranks,u.name+(u.rank_cap?' / '+u.rank_cap:' *'),b.ranks[u.name],tierLimit(u),x=>b.ranks[u.name]=x);
@@ -78,6 +80,8 @@ function showBuild(){
  }
  const t=group('Fight assumptions · shared for this session');
  for(let [k,label,limit,step] of [['hitRolls','Check accuracy','check'],['baseHit','Base hit %',200,1],['critical','Critical ×',10,.1],['variance','Damage ±',100,1],['recovery','Frostbite recovery / step',600,1],
+ ['regenPct','Regen % HP per action',1,.01],['foodCost','Food points per action',100,.01],
+ ['starvePct','Starving % HP per action',100,.01],
  ['poisonDps','PvP blade poison HP/s',9999,1],['poisonPct','Creature poison %/s',100,.1],
  ['poisonSeconds','Poison seconds (0 off)',600,1],['intimidateDodge','Dodge penalty',100,1]])
   field(t,label,tuningDraft[k],limit,v=>tuningDraft[k]=v,0,step);
@@ -86,7 +90,7 @@ function showBuild(){
 function applyBuild(p){
  p.creature=$('creatureMode').checked?'Creeper':undefined;
  if(!draftBuild)return;
- p.build=structuredClone(draftBuild);battleTuning={...tuningDraft};
+ p.food=draftFood;p.build=structuredClone(draftBuild);battleTuning={...tuningDraft};
  let a=derived(p.build);
  for(let k of ['max','def','atk','pace'])p.build.offsets[k]=p[k]-a[k];
  recalc(p);bagLoadout(p);

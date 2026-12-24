@@ -27,7 +27,7 @@ function statSnapshot(p){
  const t=Math.floor(clock/60000);
  return {level:String(b.level),attack:p.atk,defense:p.def,hp:p.hp+'/'+p.max,speed:Math.min(1750,2000-stepDuration(p)),crit_chance:pct(a.crit),
   traits:b.traits.join(',').toLowerCase(),exp_to_level:Math.ceil((200+400*b.level)*(1-(p.exp||0)/100)),time_alive:Math.floor(t/60)+' hrs '+t%60+' mins',
-  angel_dust:b.dust,dust_earned:b.earned,myst_refund:Math.floor(refund*b.ranks['Lasting Legacy']/10),weight:weight+'/'+a.capacity,steps:b.steps,exp_bonus:pct(Math.round(experienceYield(100,a.exp,b.serenity)-100)),myst_bonus:pct(a.myst),daily_bonus:pct(b.daily)}
+  angel_dust:b.dust,dust_earned:b.earned,myst_refund:Math.floor(refund*b.ranks['Lasting Legacy']/10),weight:weight+'/'+a.capacity,steps:b.steps,exp_bonus:pct(Math.round(experienceYield(100,a.exp,b.serenity)-100)),myst_bonus:pct(a.myst+(b.logicMyst&&clock<86400000?a.skills.Logic*.25:0)),daily_bonus:pct(b.daily)}
 }
 function upgradesFor(p){
  return upgradeSchema.map(({n,s,d,u})=>{

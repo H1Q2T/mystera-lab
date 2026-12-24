@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id), dir=[[0,-1],[1,0],[0,1],[-1,0]], T=32, 
 const colors=['#8fe6c1','#ff9a76','#b6a2ff','#ffdb79','#f9a5cd','#85d4ff'], names=['Vale','Ember','Rook','Iris','Flint','Ash'];
 const spells=[
 ['Dash',3,4,8,'#eec577','Rush forward and hit the first enemy.','M4 13h12M6 19h8M3 25h9M16 5l12 11-12 11 5-11Z'],
-['Disorient',3,6,10,'#c9a5ff','Swap with the adjacent enemy ahead and deal damage.','M4 12h23l-7-7m8 15H5l7 7M7 8v1m18 15v1'],
+['Disorient',3,6,10,'#c9a5ff','Swap with the character ahead. Only enemies take damage.','M4 12h23l-7-7m8 15H5l7 7M7 8v1m18 15v1'],
 ['Whirlwind',3,5,12,'#8fd5fa','Hit enemies in sight around you.','M3 14C4 4 28 3 28 12c0 8-22 8-22 3s15-6 15-3M8 21c7 3 15 1 17-2M12 26l7 1'],
 ['Shell',5,9,14,'#f1ce7b','Reduce incoming damage to one.','M16 3 27 7v9q-1 7-11 13Q6 23 5 16V7Z M16 8v15M11 13l5-5 5 5'],
 ['Healing Rain',5,8,15,'#8ae8ba','Heal everyone in range through walls, including enemies.','M11 12h10M16 7v10M5 6l-2 6m26-6-2 6M8 20l-3 6m13-5-3 6m12-7-3 6'],
@@ -22,7 +22,7 @@ function log(p,msg,color){let row=document.createElement('div'), t=document.crea
 function play(v){run=v;if(v)panMode(false);keys=[];if(v)editing(false);$('toggle').textContent=v?'Ⅱ Pause':'▶ Run';$('help').textContent=v?'Click a tile to walk toward it':'Click a tile to position your player'}
 function editing(v){editWalls=v;$('paint').hidden=!v;if(v){panMode(false);lockCam(false)}$('walls').classList.toggle('lit',v);$('walls').setAttribute('aria-pressed',v);$('help').textContent=v?'Choose a brush, then paint tiles':run?'Click a tile to walk toward it':'Click a tile to position your player'}
 function snapshot(){savedBag=structuredClone(bagState);savedSkins=structuredClone(skins);saved=structuredClone({ps,wall,chosen,terrain,gates,floors,stacks,groundBands,assign})}
-function restore(){play(false);$('delay').value='0';editing(false);({ps,wall,chosen,terrain,gates,floors,stacks,groundBands}=structuredClone(saved));syncMap();queue=[];fx=[];clock=0;fire=[];aim=null;hover=-1;for(let p of ps){p.caraway=p.poisonTick=p.protectedUntil=p.poisonUntil=p.unstuckAt=p.potionUntil=p.aloeTicks=p.aloe=0;p.recent=p.walk=p.wind=p.mute=p.slow=p.shell=0;p.next=450;p.cd.fill(0);p.anim=null;p.goal=null}
+function restore(){play(false);$('delay').value='0';editing(false);({ps,wall,chosen,terrain,gates,floors,stacks,groundBands}=structuredClone(saved));syncMap();queue=[];fx=[];clock=0;fire=[];aim=null;hover=-1;for(let p of ps){p.armorHits=0;p.caraway=p.poisonTick=p.protectedUntil=p.poisonUntil=p.unstuckAt=p.potionUntil=p.aloeTicks=p.aloe=0;p.recent=p.walk=p.wind=p.mute=p.slow=p.shell=0;p.next=450;p.cd.fill(0);p.anim=null;p.goal=null}
 $('logs').replaceChildren();log(null,'Ready. Q E R T F cast the first five slots. P runs the clock.');bootSession();showScene();roster();plans();refresh();info()}
 function scenario(stock=false){
  travelStart();
@@ -59,6 +59,17 @@ function applyHit(p,q,roll,i){
   }
  }
 let before=q.hp;q.hp-=n;q.aloeTicks=0;q.recent=clock+3000;
+if(!roll.poison){
+ p.recent=clock+3000;p.aloeTicks=0;
+ if(q.build&&!q.creature){
+  if(roll.blocked)trainingCredit(q,'Shield Block',10);
+  if(p.creature&&(q.armorHits||0)<30){
+   q.armorHits=(q.armorHits||0)+1;
+   let armor=statsFor(q).armor;
+   trainingCredit(q,armor==='Unarmored'?armor:armor+' Armor',3*n)
+  }
+ }
+}
 record('damage',q,{...roll,amount:n,hp:q.hp,source:p.id,i});
 log(p,'hit '+q.name+' for '+n+' HP'+(q.shell>clock?' through Shell.':'.'));Client.hitResponse(p,q,before,roll.critical?'!'+n:n,roll.blocked);
 if(!q.hp){if(p.build&&q.creature==='Creeper')p.build.hunt=Math.min(5,p.build.hunt+1);log(q,'was defeated.');q.wind=0;queue=queue.filter(a=>a.id!==q.id);plans()}return true}
@@ -86,7 +97,7 @@ if(i===5)for(let t of enemies){t.slow=(t.slow||0)+power;log(t,'was slowed.')}
 if(i===6)p.wind=clock+Math.max(1,r.wind);
 if(i===7){for(let [x,y] of cells)fire.push({x,y,owner:p.id,end:clock+r.duration});for(let t of enemies)hurt(p,t,t.max*power,i)}
 
-Client.fxCast(p,i,r,origin,cells);
+Client.fxCast(p,i,r,origin,cells);activity(p,'cast');
 return true}
 function act(i){let p=player(),d=+$('delay').value;if(!p.hp)return fail(p,'is down. Reset or edit HP.');
 if(d){if(queue.length>=40)return fail(p,'has a full action queue.');queue.push({id:p.id,i,at:clock+d});queue.sort((a,b)=>a.at-b.at);plans();log(p,'queued '+spells[i][0]+' in '+d/1000+' s.')}else if(i===8)strikeNow(p);else Client.press(i);refresh()}
