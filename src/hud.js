@@ -37,15 +37,16 @@ function drawControls(g){
 }
 function hudHit(x,y){
  if(!$('hud').checked||editWalls||pan)return;
+ for(let b of [characterButton,menuButton])if(hit(x,y,b))return b;
  if(panel)return panelHit(x,y)||panelHitGuard;
  if(hit(x,y,mystBox))return mystBox;
  for(let b of jv.ability.slice(0,activeSlots(player())))if(hit(x,y,b))return b;
  if(historyVisible()&&hit(x,y,chatBounds()))return historyHit;
- for(let b of [characterButton,menuButton,cycle,chatBox,preferences.pad&&cross])if(hit(x,y,b))return b;
+ for(let b of [cycle,chatBox,preferences.pad&&cross])if(hit(x,y,b))return b;
  if(preferences.inventory&&!bagOpen&&hit(x,y,craftButton))return craftButton;
  if((bagOpen||preferences.inventory)&&hit(x,y,buttonBag))return buttonBag;
  if(y>=334&&y<354&&x>=191){let buff=jv.buffbar[Math.floor((x-191)/24)];if(buff?.visible)return buff}
- if(bagOpen&&x>=580&&y>=232&&y<270)return x<660?pagePrev:pageNext;
+ if(bagOpen)for(let b of [pagePrev,pageNext])if(hit(x-580,y,b))return b;
  if(bagOpen&&x>=580&&y>=34&&y<=270)return inv.find(v=>x-580>=v.x&&x-580<v.x+32&&y>=v.y&&y<v.y+32)||'blank';
  if(!bagOpen&&$('quick').checked)for(let b of jv.hot_button)if(hit(x-596,y-50,b))return b;
  if(preferences.action&&hit(x,y,ph_action))return ph_action;if(hit(x,y,ph_pickup))return ph_pickup
@@ -64,7 +65,7 @@ function drawHud(g){
  let equip=weapon(p),under=loose.find(o=>o.x===p.x&&o.y===p.y)?.spr||0;
  statusEvent({type:'s',h:Math.round(p.hp/p.max*100),f:p.food??50,p:p.myst,e:p.exp??0,q:equip,u:under,b:buffs});
  drawControls(g);paintNode(g,ui_container);drawMyst(g);
- if(bagOpen){rect(g,'#28303de6',580,34,160,236);paintNode(g,inventoryPanel);g.font='12px Verdana';g.fillStyle='white';g.textAlign='center';g.fillText('‹    Bag   '+(item_page+1)+' / 5    ›',660,253)}
+ if(bagOpen)paintNode(g,inventoryPanel);
  else if($('quick').checked)paintNode(g,hotScene);
  for(let b of jv.ability.slice(0,activeSlots(player())))paintNode(g,b);drawPanel(g)
 }

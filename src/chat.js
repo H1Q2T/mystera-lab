@@ -13,7 +13,7 @@ function visibleMessage(m){
 }
 const channelText=['Chat..','Global chat..','Tribe chat..','Party chat..','Tell..'];
 const channelPrefix=['','/b ','/tc ','/p ','/t '];
-const channelColor=['#ffffff','#f9dc88','#a8f3a5','#89caff','#e9a1f7'];
+const channelColor=['#ffffff','#cc44bb','#ee941e','#00ccee','#189918'];
 const chatBox={x:34,y:10,w:180,h:24,do_click:()=>focusChat()};
 const mystBox={x:482,y:0,w:101,h:30,do_click:()=>openPanel('upg')};
 function chatNotice(text,color='#d0d5de',from='',audience=null){
@@ -55,6 +55,7 @@ function chatCommand(value){
   if(!p.build)return tell('PvP settings are fixed for this example.');
   p.build.pvp=!p.build.pvp;tell('PvP damage is '+(p.build.pvp?'on.':'off.'));return
  }
+ if(k==='/travel'){const error=travelCommand(args.join(' '));if(error)tell(error);return}
  if(k==='/who')return tell(ps.map(q=>q.name).join(', '));
  if(k==='/friend')return set(friends,'Friends');
  if(k==='/ignore')return set(ignored,'Ignored');
@@ -83,15 +84,28 @@ function chatCommand(value){
  let mode=cmd.startsWith('/')?['','/b','/tc','/p','/t'].indexOf(k):0;
  if(mode<0)return tell('Unknown command.');
  if(mode===1&&!prefs.broadcast)return;
- let who=mode===4?ps.find(q=>q.name===name):null;
- if(mode===4&&!who)return tell('Player not found.');
- let msg=mode===0?value:args.slice(mode===4?1:0).join(' ');
+ const msg=mode===0?value:args.slice(mode===4?1:0).join(' ');
+ if(mode===4){
+  if(!name)return;
+  const who=ps.find(q=>q.name===name),suffix=':'+(msg?' '+msg:'');
+  chatNotice('To '+name+suffix,channelColor[4],p.name,[p.id]);
+  if(!who)return chatNotice('No such player online.','#ffffff','',[p.id]);
+  prefs.lastTell=who.name;
+  if(who!==p&&!chatFor(who.id).ignored.has(p.name)){
+   chatFor(who.id).lastTell=p.name;
+   chatNotice('From '+p.name+suffix,channelColor[4],p.name,[who.id])
+  }
+  return
+ }
  if(!msg)return;
  let audience=null;
- if(who){prefs.lastTell=who.name;if(!chatFor(who.id).ignored.has(p.name))chatFor(who.id).lastTell=p.name;audience=[p.id,who.id]}
- if(mode===2||mode===3)audience=ps.filter(q=>q.team===p.team).map(q=>q.id);
- const prefix=['','[B] ','[T] ','[P] ',who?'[To '+who.name+'] ':''][mode];
- chatNotice(prefix+p.name+': '+msg,channelColor[mode],p.name,audience);
+ if(mode===2)audience=ps.filter(q=>p.tribe?q.tribe===p.tribe:!q.tribe&&q.team===p.team).map(q=>q.id);
+ if(mode===3){
+  if(!p.party)return chatNotice("You aren't in a party!",channelColor[3],'',[p.id]);
+  audience=ps.filter(q=>q.party===p.party).map(q=>q.id)
+ }
+ const color=mode===1?skins[p.id]?.nameColor||channelColor[1]:channelColor[mode];
+ chatNotice(p.name+': '+msg,color,p.name,audience);
  chatLines.at(-1).broadcast=mode===1
 }
 function chatBounds(){return {x:0,y:40,w:preferences.width,h:preferences.pad?210:377}}
@@ -111,7 +125,7 @@ function drawChat(g){
  g.restore();
  if(active){g.globalAlpha=preferences.opacity/100;rect(g,'#181f1c',0,40,w,h);g.strokeStyle=rgb(jv.color_base);g.strokeRect(0,40,w,h)}
  g.beginPath();g.rect(0,40,w,h);g.clip();
- const lines=[],lh=size+6;
+ const lines=[],lh=size+8;
  for(let m of chatLines.slice(active?0:-20)){
   if(!visibleMessage(m))continue;
   const alpha=active?1:Math.min(1,1-(simFrame-m.at-600)*.02);if(alpha<=0)continue;
@@ -121,18 +135,54 @@ function drawChat(g){
  }
  let extent=Math.max(0,lines.length*lh-h+8);chatScroll=Math.min(extent,chatScroll);
  let y=44-extent+chatScroll;
- g.font=size+'px Verdana';g.lineJoin='round';g.lineWidth=active?4:5;g.strokeStyle=active?'#222':'#333';
+ g.font=size+'px Verdana,Arial,sans-serif';g.lineJoin='round';g.lineWidth=active?4:5;
  for(let [line,color,alpha] of lines){
-  if(y+lh>40&&y<40+h){g.globalAlpha=alpha;g.fillStyle=color;g.strokeText(line,5,y);g.fillText(line,5,y)}
+  if(y+lh>40&&y<40+h){
+   // PIXI multiplies the white-to-gray text gradient and stroke by the channel tint.
+   const tint=parseInt(color.slice(1),16),shade=q=>'rgb('+[16,8,0].map(k=>Math.round((tint>>k&255)*q)).join(',')+')';
+   const ink=g.createLinearGradient(0,y,0,y+size+4);
+   ink.addColorStop(0,shade(1));ink.addColorStop(.5,shade(221/255));ink.addColorStop(1,shade(170/255));
+   g.globalAlpha=alpha;g.fillStyle=ink;g.strokeStyle=shade(active?34/255:51/255);
+   g.strokeText(line,6,y);g.fillText(line,6,y)
+  }
   y+=lh
  }
  if(chatScroll>0){g.globalAlpha=.9;g.fillStyle='#4449';g.strokeStyle='#bbb';g.lineWidth=2;g.beginPath();g.moveTo(w/2-30,40+h-35);g.lineTo(w/2+30,40+h-35);g.lineTo(w/2,40+h-5);g.closePath();g.fill();g.stroke()}
  g.restore()
 }
 const historyHit={on_up:()=>{chatDrag=null},do_click:()=>{chatDrag=null}};
-// Numeric glyph rectangles from the provided mapfont atlas. The bitmap
-// descriptor was missing, so advances are fitted to the counter area.
-const glyphs=[[129,58,46,52],[245,222,18,34],[249,258,27,34],[266,175,27,41],[267,108,31,40],[273,54,32,43],[249,294,27,39],[281,2,26,41],[253,429,25,39],[253,470,25,40],[181,402,36,37]];
+// The supplied sprite atlas is missing its .fnt metrics. Use its glyph
+// bounds and estimated advances for 24px map names and 20px currency.
+const glyphs=[[243,335,25,30],[244,222,19,34],[249,258,28,34],[266,175,27,41],[267,108,31,40],[273,54,33,43],[249,294,28,39],[281,2,26,41],[253,429,26,39],[253,470,25,40],[181,402,36,37]];
+const glyphLetters=[
+ [34,428,47,50],[59,354,39,50],[66,298,35,51],[81,73,45,50],[106,2,33,54],[91,125,32,51],[94,178,42,51],
+ [95,231,46,52],[125,125,21,50],[83,406,30,67,16],[138,177,45,51],[100,351,37,51],[103,285,52,52],[143,230,46,51],
+ [128,58,47,52],[141,2,39,50],[148,112,67,62,11],[185,176,42,51],[177,54,36,51],[115,404,46,51],[182,2,46,50],
+ [115,457,49,51],[215,54,56,52],[230,2,49,50],[139,339,44,50],[157,283,45,50],
+ [2,2,30,33],[2,37,29,51],[2,90,23,34],[2,126,33,51],[27,90,23,33],[33,37,26,51],[2,179,32,45,12],
+ [2,226,31,53],[2,281,19,43],[2,326,17,57,14],[2,385,26,51],[21,326,19,51],[34,2,40,33],[23,281,29,33],
+ [35,226,27,34],[2,438,30,48,15],[30,379,27,47,14],[36,179,22,33],[37,125,23,33],[42,316,22,36],[52,90,27,33],
+ [61,37,32,34],[54,262,39,34],[60,160,29,40,4],[64,202,28,47,14],[76,2,28,33]
+];
+function drawPlaceName(g,name,alpha){
+ g.save();g.globalAlpha=alpha;
+ const letters=[...name].map(c=>glyphLetters['ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.indexOf(c)]);
+ if(letters.some((t,i)=>!t&&name[i]!==' ')){
+  g.textAlign='center';g.textBaseline='top';g.font='20px Georgia';g.fillStyle='white';g.strokeStyle='#222';g.lineWidth=4;
+  g.strokeText(name,378,318);g.fillText(name,378,318)
+ }else{
+  const width=t=>t?Math.round(t[2]*.4):7;
+  let x=Math.floor(378-letters.reduce((w,t)=>w+width(t),0)/2);
+  for(const t of letters){
+   if(t){
+    const [u,v,w,h,descent=0]=t;
+    g.drawImage(art.mapfont,u,v,w,h,x,340-Math.round((h-descent)*.4),width(t),Math.round(h*.4))
+   }
+   x+=width(t)
+  }
+ }
+ g.restore()
+}
 function drawMyst(g){
  const v=jv.upgrade_number??0,old=jv.upgrade_current??v,delta=v-old;
  // Large upgrades can cost millions. Finish the counter within one second.
@@ -145,8 +195,8 @@ function drawMyst(g){
  function digits(text,y,opacity){
   let x=569;g.globalAlpha=opacity;
   for(let c of [...text].reverse()){
-   const [u,v,w,h]=glyphs[c==='+'?10:+c],dw=c==='1'?8:c==='+'?14:11;
-   x-=dw;g.drawImage(art.mapfont,u,v,w,h,x,y,dw,17)
+   const [u,v,w,h]=glyphs[c==='+'?10:+c],dw=Math.round(w*.34),dh=Math.round(h*.34);
+   x-=dw;g.drawImage(art.mapfont,u,v,w,h,x,y+18-dh,dw,dh)
   }
  }
  g.save();g.globalAlpha=.6;drawTexture(g,items[13][14],548,-5,32,32);

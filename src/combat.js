@@ -105,7 +105,6 @@ function tryAttack(p,quiet=false){
  log(p,(isBow(id)?'fired an arrow':isWhip(id)?'used the whip':id?'swung '+recipeByID.get(id).n:'swung unarmed')+(q?' at '+q.name:' into empty space')+'.');
  let victims=isRanged(id)?[q]:targets(attackCells(p)).filter(t=>t.team!==p.team);
  for(let t of victims)if(hurt(p,t,p.atk*r.power)){
-  Client.impact(t.x,t.y,!t.hp);
   if(!id&&t.hp&&p.build&&statsFor(p).skills.Unarmed>=10&&battleRoll()<.1){
    let [dx,dy]=dir[p.face],x=t.x+dx,y=t.y+dy;
    if(!block(x,y,t)&&!on(x,y)){t.x=x;t.y=y}else{[t.x,p.x]=[p.x,t.x];[t.y,p.y]=[p.y,t.y];Client.sync(p)}

@@ -19,12 +19,13 @@ const on=(x,y)=>living().find(p=>p.x===x&&p.y===y),block=(x,y,p)=>!inside(x,y)||
 function line(p,x,y){const dx=x-p.x,dy=y-p.y,n=Math.max(Math.abs(dx),Math.abs(dy));for(let i=1;i<=n;i++)if(block(Math.round(p.x+i*dx/n),Math.round(p.y+i*dy/n)))return false;return true}
 function character(i,x,y,team,auto,modern=true){const p={id:++uid,name:names[i],team,auto:+auto,x,y,face:x<8?1:3,pace:407,max:200,hp:200,myst:2000,atk:30,def:6,bowRange:7,shortRange:7,bowVertical:6,shortVertical:6,whipRange:3,chainRange:3,lockOn:null,trail:0,order:[0,2,1,6,3,4,5,7],lv:[3,3,3,5,5,0,4,0,1],cd:Array(9).fill(0),next:0,walk:0,slow:0,shell:0,mute:0,wind:0};return modern?maxOut(p):p}
 function log(p,msg,color){let row=document.createElement('div'), t=document.createElement('span'),txt=document.createElement('span'),b=document.createElement('b');t.className='time'; t.textContent=(clock/1000).toFixed(2);if(p){b.textContent=p.name+' ';b.style.color=col(p);txt.append(b)}txt.append(document.createTextNode(msg));if(color)txt.style.color=color;row.append(t,txt);$('logs').prepend(row);while($('logs').children.length>120)$('logs').lastChild.remove();$('logs').scrollTop=0}
-function play(v){run=v;$('playGame').textContent=v?'Pause':'Play';if(v)panMode(false);keys=[];if(v)editing(false);$('toggle').textContent=v?'Ⅱ Pause':'▶ Run';$('help').textContent=v?'Click a tile to walk toward it':'Click a tile to position your player'}
+function play(v){run=v;if(v)panMode(false);keys=[];if(v)editing(false);$('toggle').textContent=v?'Ⅱ Pause':'▶ Run';$('help').textContent=v?'Click a tile to walk toward it':'Click a tile to position your player'}
 function editing(v){editWalls=v;$('paint').hidden=!v;if(v){panMode(false);lockCam(false)}$('walls').classList.toggle('lit',v);$('walls').setAttribute('aria-pressed',v);$('help').textContent=v?'Choose a brush, then paint tiles':run?'Click a tile to walk toward it':'Click a tile to position your player'}
 function snapshot(){savedBag=structuredClone(bagState);savedSkins=structuredClone(skins);saved=structuredClone({ps,wall,chosen,terrain,gates,floors,stacks,groundBands,assign})}
 function restore(){play(false);$('delay').value='0';editing(false);({ps,wall,chosen,terrain,gates,floors,stacks,groundBands}=structuredClone(saved));syncMap();queue=[];fx=[];clock=0;fire=[];aim=null;hover=-1;for(let p of ps){p.protectedUntil=p.poisonUntil=p.unstuckAt=p.potionUntil=p.aloeTicks=p.aloe=0;p.recent=p.walk=p.wind=p.mute=p.slow=p.shell=0;p.next=450;p.cd.fill(0);p.anim=null;p.goal=null}
 $('logs').replaceChildren();log(null,'Ready. Q E R T F cast the first five slots. P runs the clock.');bootSession();showScene();roster();plans();refresh();info()}
 function scenario(stock=false){
+ travelStart();
  activePreset=$('preset').selectedIndex;
  mapKind=presetKind(activePreset);
  if(!stock&&loadProfile(activePreset))return;
@@ -45,9 +46,9 @@ if(!p.creature&&!q.creature&&(p.build?.pvp===false||p.protectedUntil>clock||q.pr
 let roll=p.build&&q.build?damageRoll(p,q,raw,i):{amount:Math.max(1,Math.round(raw-q.def))};
 if(roll.miss){record('miss',q,{...roll,source:p.id,i});effect(q.x,q.y,'',0);return false}
 let n=Math.min(q.hp,Math.max(1,Math.round(roll.amount*(clock<q.shell?1-rule(q,3).power:1))));
-let before=q.hp;q.hp-=n;q.aloeTicks=0;q.recent=clock+3000;Client.updateBar(q,before);
+let before=q.hp;q.hp-=n;q.aloeTicks=0;q.recent=clock+3000;
 record('damage',q,{...roll,amount:n,hp:q.hp,source:p.id,i});
-log(p,'hit '+q.name+' for '+n+' HP'+(q.shell>clock?' through Shell.':'.'));effect(q.x,q.y,'#ffb99b',roll.critical?'!'+n:n);
+log(p,'hit '+q.name+' for '+n+' HP'+(q.shell>clock?' through Shell.':'.'));Client.hitResponse(p,q,before,roll.critical?'!'+n:n,roll.blocked);
 if(!q.hp){if(p.build&&q.creature==='Creeper')p.build.hunt=Math.min(5,p.build.hunt+1);log(q,'was defeated.');q.wind=0;queue=queue.filter(a=>a.id!==q.id);plans()}return true}
 function fail(p,msg,bot){if(!bot){log(p,msg,'#edc47c');info(msg)}return false}
 function ready(p,i){return p.hp>0&&p.lv[i]&&p.cd[i]<=clock&&(i===8||p.mute<=clock)&&p.myst>=rule(p,i).cost}
@@ -112,11 +113,11 @@ let p=player();Array.from($('bar').children).forEach((b,i)=>{let cd=p.cd[i]-cloc
 b.querySelector('em').textContent=label;b.querySelector('.cd').style.height=(cd>0?100*cd/rule(p,i).cd:0)+'%'});Array.from($('arrows').children).forEach((b,d)=>b.classList.toggle('active',p.face===d))}
 function info(m){$('hint').textContent=m||(hover<0?'Hover for range and cost. Cast while paused, then step the clock to test timing.':!player().lv[hover]?'Click to set the '+spells[hover][0]+' level for '+player().name+'.':spells[hover][0]+' T'+player().lv[hover]+(hover===5?'  ·  3 × '+frostReach(player().lv[5])+' tiles':'')+'  ·  '+rule(player(),hover).cost+' myst  ·  '+rule(player(),hover).cd/1000+'s CD  ·  '+spells[hover][5])}
 function edit(p,focus=-1){play(false);edited=p;draftBefore=structuredClone(p);$('editingName').textContent=p.name;
-$('rangesPanel').open=false;for(let k of ['name','pace','max','hp','atk','def','myst','auto'])$(k).value=p[k];for(let k of ['team','face'])$(k).selectedIndex=p[k];showGearFields(p);showSlots(p);editBuild(p);$('remove').disabled=ps.length<=1;$('editor').showModal();$('editor').scrollTop=0;
+$('party').selectedIndex=p.party??0;$('rangesPanel').open=false;for(let k of ['name','pace','max','hp','atk','def','myst','auto'])$(k).value=p[k];for(let k of ['team','face'])$(k).selectedIndex=p[k];showGearFields(p);showSlots(p);editBuild(p);$('remove').disabled=ps.length<=1;$('editor').showModal();$('editor').scrollTop=0;
  if(focus>=0)$('lv'+focus).focus?.()
 }
 $('editForm').addEventListener?.('invalid',e=>{if($('rangesPanel').contains(e.target))$('rangesPanel').open=true},true)
-$('editForm').onsubmit=e=>{e.preventDefault();let p=edited;p.name=$('name').value.trim();for(let k of ['pace','max','hp','atk','def','myst','auto'])p[k]=+$(k).value;for(let k of ['team','face'])p[k]=$(k).selectedIndex;
+$('editForm').onsubmit=e=>{e.preventDefault();let p=edited;p.party=$('party').selectedIndex;p.name=$('name').value.trim();for(let k of ['pace','max','hp','atk','def','myst','auto'])p[k]=+$(k).value;for(let k of ['team','face'])p[k]=$(k).selectedIndex;
 applyBuild(p);p.hp=Math.min(p.max,p.hp);getGearFields(p);p.order=[...editOrder];for(let i=0;i<8;i++)p.lv[i]=+$('lv'+i).value;if(p.hp&&(block(p.x,p.y,p)||living().some(q=>q!==p&&q.x===p.x&&q.y===p.y))){let s=free();if(s)[p.x,p.y]=s;else p.hp=0}
 $('editor').close();Client.reset();select(p);saveRoster('edit',p,draftBefore);log(p,'settings applied. '+$('saveState').textContent+'.')};
 function free(){if(W>17||H>9){for(let r=1;r<10;r++)for(let y=camY;y<camY+9;y++)for(let x=camX;x<camX+17;x++)if(Math.abs(x-camX-8)+Math.abs(y-camY-4)<=r&&!on(x,y)&&!block(x,y))return [x,y];return}for(let y of [4,3,5,2,6,1,7,0,8])for(let x of [4,12,8,2,14,6,10,7,9,5,11,3,13,1,15,0,16])if(!on(x,y)&&!block(x,y))return [x,y]}

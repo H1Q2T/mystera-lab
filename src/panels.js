@@ -72,7 +72,7 @@ function label(value,x,y,size=10,fill=0xeeeeee,align='left',stroke=1){
  panel.root.addChild(tag);return tag
 }
 function wrapLines(value,width,size){
- tmp.font=size+'px Verdana';
+ tmp.font=size+'px Verdana,Arial,sans-serif';
  let lines=[];
  for(const text of String(value).split('\n')){
   let s='';
@@ -189,7 +189,7 @@ function menuPanel(){
  }
  button('Help',50,138,100,()=>openPanel('help'));
  button('Credits',50,170,100,()=>openPanel('credits'));
- const full=button('Fullscreen: Off',50,202,100,()=>$('fullGame').click());
+ const full=button('Fullscreen: Off',50,202,100,toggleFullscreen);
  panel.update=()=>{let t='Fullscreen: '+(document.fullscreenElement||tabFull?'On':'Off');if(full.title.text!==t)full.set_text(t)};
  button('Interface',50,234,100,()=>openPanel('interface'));
  button('Log Out',50,266,100,()=>openPanel('quit'))
@@ -215,7 +215,7 @@ function interfacePanel(){
 
 function appearancePanel(){
  const p=player(),draft={...skins[p.id],suit:''};
- draft.clothColor??=draft.tint?col(p):'#dddddd';draft.nameColor??=col(p);draft.tint=false;
+ draft.clothColor??=draft.tint?col(p):'#dddddd';draft.nameColor??=channelColor[1];draft.tint=false;
  draft.eyeColor??='#93bcff';draft.hairColor??='#2d2b29';
  const root=dialog('appearance',300,300,'Character Appearance');
  const poses=[3,2,0].map((face,i)=>{

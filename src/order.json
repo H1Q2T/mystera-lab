@@ -26,5 +26,6 @@
   "planner.js",
   "project.js",
   "vault.js",
+  "travel.js",
   "worlds.js"
 ]

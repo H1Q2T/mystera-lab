@@ -35,7 +35,7 @@ async function test(){
   const html=build(temp);
   assert(html.includes("connect-src 'none'"));
   assert.doesNotMatch(html,/MediaRecorder|captureStream|composeCapture|LAB SIMULATION|PvP simulation|id="(?:capture|movieStatus|reviewVideo|still|simulationMenu|framing)"/i);
-  assert.match(html,/id="leaveScreen"/);assert(html.includes('const projectToken=null'));
+  assert.doesNotMatch(html,/id="(?:screenBar|leaveScreen|gameName|fitGame|fullGame|playGame)"/);assert.match(html,/id="playHeading"/);assert(html.includes('const projectToken=null'));
   fs.writeFileSync(path.join(temp,'dist/Mystera-Client-Lab.html'),html);
   await run('tests/read-project.js')
  }finally{server.close()}

@@ -23,9 +23,9 @@ The tests use a mock DOM and native canvas. They exercise game logic and renderi
 
 ## Using the lab
 
-- Press V to switch between Lab and Game. Both views share the same fight. The toolbar gives access to the lab, playback, scale and fullscreen. The recorder, frame exporter and clip review have been removed. Combat traces, map exports and the map capture tool still work.
+- Press V to switch between Lab and Game. Both views share the same fight. Press P for playback. Use Menu → Fullscreen or the link below the game. The Lab toolbar stays in Lab. The recorder, frame exporter and clip review have been removed. Combat traces, map exports and the map capture tool still work.
 - Press I for Character, M for Menu and B for the recipe catalog. Click the myst total for Upgrades. Character also opens Skills, Reincarnation, Commands, Quests and Appearance. Use the Creeper option in a target’s player settings to test Skilled Hunter.
-- Press Enter to chat and C to cycle channels. Try /who, /commands, /pvp, /mystcost, /t Ember hello or /swap 1 7. Tribe and party use the team. Whispers, ignores and friend lists are local to the fighters. Reports and purchases are disabled. The volume sliders store preferences only.
+- Press Enter to chat and C to cycle channels. Try /who, /commands, /pvp, /mystcost, /t Ember hello or /swap 1 7. Global chat follows the player name color, with purple as the default. Tribe chat uses the named tribe or team. Set the same Party in Player settings to share party chat. Players start solo. Whispers, ignores and friend lists are local to the fighters. Reports and purchases are disabled. The volume sliders store preferences only.
 - Use Edit map to place a door, gate, bed, training dummy, bloomery or bellows. Leave editing before testing Action. Hold the D-pad to move during play. When paused, tap for one movement request.
 - Face a gate and press Space or tap Action. The player immediately occupies the doorway. The door returns when the tile is vacated. The team at placement represents the tribe. On maps without ownership records, the first player owns the gates. Press Save start to preserve a setup for replay, or export the map JSON to transfer it.
 - Bellows check for an adjacent bloomery to the north, east, south and west in that order. Action logs the linked bloomery and displays heat feedback. No smelting rates are assumed.
@@ -47,6 +47,16 @@ World maps filters In-game captures, Excel plans, and Other practice maps and an
 In the standalone HTML, **Link maps folder** lets you keep local JSON backups. **Back up browser maps** exports existing saves. Reconnect after a move or browser change. In project mode the local launcher writes directly to maps/. See [the map guide](maps/README.md) for migration, startup and Crossroads updates. Committing and pushing are separate Git actions.
 
 Healing Rain and Intimidate work through walls. Frostbite ignores ordinary walls and stops across all three lanes before the first row containing active Firewall.
+
+## Walking between maps
+
+Start in **World maps → In-game**. Walk past an open boundary or step onto a linked tile. Hold a movement key or the D-pad while running. At the Crossroads east edge, walk east again at (49, 25) for Market Square. Step on (32, 18) for Snake Pit. Step off and back onto a two-way stair to return. Standing still after arrival never sends you back.
+
+- **World maps → Map exits & links** shows the routes for the current map. To add a two-way link, stand on the source tile, select a destination, enter its X and Y and choose **Link current tile**. A custom endpoint overrides a built-in tile until removed. Use unique map names.
+- Links save in this browser. Use **Export links** and **Import links** when moving between locations. Import adds nonconflicting links. Built-in routes live in src/travel.js.
+- From an in-game map, type **/travel Catacombs** or **/travel South Sands Desert** in chat to jump to a map without a confirmed entrance. The command works in either view and stays local.
+- The roster travels together. Arrival requires distinct connected walkable tiles. Health, inventory, cooldowns and elapsed time continue. Pending attacks, targets and temporary effects clear. Reset uses the arrival checkpoint. Terrain edits and dropped items survive the return trip in the same session. Opening a map manually starts a new trip. Save terrain edits explicitly to keep them across sessions.
+- Destinations use [Crossroads](https://mysteralegacy.fandom.com/wiki/Crossroads) and [Snake Pit](https://mysteralegacy.fandom.com/wiki/Snake_Pit) as references. Exact edge alignment, the well landing and several outer connections are provisional. The southwestern stair is on the captured tile (6, 43). The map exports contain no server transition table.
 
 ## Transferring a map
 
@@ -72,6 +82,8 @@ Use **Players → Edit → Equipment, upgrades & combat** to compare gear, ranks
 Ten upgrades have documented caps. Three have no confirmed limit, so the editable starting ranks are Pack Rat 20, Vitality 30 and Ascension 28. Their controls stop at the last priced row in the reference. Equip-level requirements are advisory in the lab. Five items lack a confirmed sprite and still contribute stats. Inventory weight counts known items only.
 
 The default fighter has 25 Glowing stacks. In this model that bypasses all armor. Reduce Glowing when testing armor and keep in mind that shield blocks are independent. Reset restarts the seeded damage rolls. Check the combat trace for misses, penetration, blocks and criticals. **Fight assumptions** affects the whole session. Damage order, hit bounds, timing, terrain modifiers and status behavior still need direct measurements. Tier 3 Dash and Whirlwind use the observed 2 and 5 second timers, overriding the 3 seconds listed for each in the reference.
+
+A lethal attack or damaging spell triggers the supplied death and myst return effects once. The capture gives a final myst balance, so the model leaves reward amounts unset. Shield blocks log the shake and shield cues, health in thousandths, floating damage, blood and skill status as separate packets. The block motion is estimated. The sound names appear in traces only. The client images include the map font atlas but no descriptor, so the counter and map title use measured glyph bounds and approximate spacing.
 
 The source tables, uncertainties and citations are in config/players.json and the editor's **Data JSON** download. They include reference data beyond the combat model. There is no live progression service, crafting economy or complete food simulation. The UI uses a local Canvas adapter and approximate glyph spacing for the myst counter.
 

@@ -34,7 +34,7 @@ function render(time){
  if(!$('showFX').checked||$('inspect').checked)for(let f of fire)rect(g,'#e9693766',f.x*T,f.y*T,32,32);
  let p=player();drawReach(g,p);if(hover>=0&&p.hp&&$('inspect').checked)for(let [x,y] of area(p,hover)){rect(g,spells[hover][4]+'42',x*T,y*T,31,31)}
  if(aim&&(editWalls||$('inspect').checked)){g.strokeStyle=editWalls?'#f7bd78':'#ddd6a789';g.strokeRect(aim[0]*32+.5,aim[1]*32+.5,30,30)}
- Client.world(g);g.restore();Client.drawHud(g);
+ Client.world(g);g.restore();Client.drawTransition(g);Client.drawHud(g);
 }
 function download(name,data){let u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 const fields={cd:[1,180000,'Cooldown · ms'],cost:[0,99999,'Myst cost'],reach:[0,16,'Range / half-width · tiles'],power:[0,1000,'Power'],duration:[0,180000,'Status · ms'],wind:[0,30000,'Intimidate windup · ms'],icon:[0,1023,'Item icon ID'],fx:[-1023,1023,'Effect sprite ID'],frames:[2,1200,'Effect life · frames']};

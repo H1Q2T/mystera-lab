@@ -1,3 +1,29 @@
+// The client handles an mt message by fading the world beneath the HUD,
+// waiting 300 ms, then revealing the destination over 50 client frames.
+let mapChange=null;
+function finishTransition(){mapChange=null;jv.transition=0}
+function beginTransition(name){
+ mapChange={name,at:clock,cover:1,title:0};jv.transition=1
+}
+function stepTransition(){
+ if(!mapChange)return;
+ if(jv.transition){
+  if(clock-mapChange.at<=300)return;
+  jv.transition=2;mapChange.cover=Math.max(0,mapChange.cover-.02);
+  if(mapChange.cover===0){
+   jv.transition=0;mapChange.title=.8;mapChange.at=clock
+  }
+ }else if(clock-mapChange.at>1000){
+  mapChange.title-=.01;
+  if(mapChange.title<=0)mapChange=null
+ }
+}
+function drawTransition(g){
+ if(!mapChange||!gameView||!run)return;
+ if(mapChange.cover){
+  g.save();g.globalAlpha=mapChange.cover;rect(g,'#000',0,0,740,416);g.restore()
+ }else drawPlaceName(g,mapChange.name,mapChange.title)
+}
 function world(g){
  if(target.visible)paintNode(g,target);
  for(let d of loose)drawTexture(g,(d.spr<0?tiles:items)[Math.abs(d.spr)%16][Math.floor(Math.abs(d.spr)/16)],d.x*32,d.y*32,32,32);
@@ -5,7 +31,10 @@ function world(g){
  for(let e of list){
   let p=ps.find(q=>q.id===e.id);
   if(e.spr.x+e.spr.width+master_container.x<-700&&follow)continue;
-  paintNode(g,e.spr)
+  const shake=$('showFX').checked&&(e.shakeUntil??0)-simFrame;
+  if(shake>0){
+   g.save();g.translate((shake%2?1:-1)*Math.ceil(shake/4),0);paintNode(g,e.spr);g.restore()
+  }else paintNode(g,e.spr)
  }
  drawHigh(g);
  if($('showFX').checked)paintNode(g,effect_container);
@@ -116,6 +145,43 @@ function fxText(x,y,value){
   },run(){},move(v){v.dy+=v.ddy;if(v.y>v.oy+5)v.dy=-v.dy*.7;v.alpha-=.015}
  },value)
 }
+// The block packet includes the actor, magnitude, sprite and sound, but
+// no motion templates. Keep those two estimates separate from the HP data.
+function shieldCue(p,q,strength=2,sprite=314){
+ const actor=actors.get(p.id);
+ launchFX('shake',p.x,p.y,{
+  start(){this.life=4*strength;if(actor)actor.shakeUntil=simFrame+this.life},run(){},move(){}
+ },[p.id,strength]);
+ launchFX('shield',q.x,q.y,{
+  start(){this.life=24;const v=this.sprite(sprite);v.life=24;v.y-=8;v.dy=-.5;v.dx=.001},
+  run(){},move(v){if(v.frame>8)v.alpha-=1/16}
+ },sprite)
+}
+function hitResponse(p,q,old,number,blocked,observed=null){
+ const {x,y}=q,ko=!q.hp;
+ const emit=(actor,packet)=>record('response',actor,{packet});
+ const visual=(actor,tpl,s,d)=>emit(actor,{type:'fx',tpl,x:actor.x,y:actor.y,s,d});
+ if(blocked){
+  visual(p,'shake',-1,[p.id,2]);visual(q,'shield','shield_block',314);
+  shieldCue(p,q)
+ }
+ // hpp is in thousandths of maximum health, independently of the hit label.
+ const bar=observed?.bar??{o:old*1000/q.max,n:q.hp*1000/q.max};
+ emit(q,{type:'hpp',id:q.id,...bar});updateBar(q,old,bar);
+ visual(q,'number',-1,number);fxText(x,y,number);
+ visual(q,'blood','hit',p.face);impact(x,y,ko,p.face);
+ if(ko){
+  visual(q,'death','death',1);
+  emit(p,{type:'fx',tpl:'myst',x,y,s:-1,d:p.id});mystCue(x,y,p)
+ }
+ if(blocked){
+  const status=observed?.status??{type:'s',h:q.hp*100/q.max,t:'shield block',p:q.myst,f:q.food??50,e:q.exp??0,q:weapon(q)};
+  emit(q,status);
+  if(q.id===me){
+   last_status=null;skill_status.set(status.k??0);statusEvent(status)
+  }
+ }
+}
 function impact(x,y,ko=false,d=0){
  launchFX('blood',x,y,{
   start(){
@@ -140,7 +206,7 @@ function impact(x,y,ko=false,d=0){
    if(v.skull)v.alpha-=.02;
    else{if(v.y>v.oy+14){v.dx=dice()*6-3;v.oy=v.y;v.dy=0}v.alpha-=.03}
   }
- },d)
+ },1)
 }
 function mystCue(x,y,p){
  launchFX('myst',x,y,{
@@ -181,7 +247,7 @@ function notice(x,y,t){
  move(v){if(now-this.timer<12){this.life++;return}this.timer=now;if(this.frame>20)v.alpha-=.03;else v.y-=v.dy}})
 }
 function pageBag(k){item_page=Math.max(0,Math.min(4,k));refreshBag()}
-const pagePrev={do_click:()=>pageBag(item_page-1)},pageNext={do_click:()=>pageBag(item_page+1)};
+let pagePrev,pageNext,pageLabel;
 function fxState(){let fx=[];effects.process(f=>{let w=f.p[0];fx.push({kind:f.template,anchor:[f.x,f.y],scale:w?[w.scale.x,w.scale.y]:null,frame:f.frame,life:f.life,n:f.p.length,label:w?.text??null,first:w?[w.x,w.y,w.rotation,w.alpha,w.count]:null})});return fx}
 
 
@@ -332,13 +398,14 @@ function key(k,down){
 }
 function blur(){padDir=-1;keysHeld.clear();keyCtrl.isDown=keyShift.isDown=keySpace.isDown=false}
 function state(){let e=myself;return {x:e.x,y:e.y,from:[e.fromx,e.fromy],dir:e.dir,sprite:[e.spr.x,e.spr.y],frame:e.frame,foot:e.foot,traveled:e.traveled,pace:e.cur_speed,action:!!action,latched:!!space_toggle,lockOn:player().lockOn??null,buttons:jv.ability.map(b=>[b.ready,b.cdcover.scale.y])}}
+function exchangeDrops(next){let prev=loose;loose=next;return prev}
 function clearWorld(){loose=[];chatLines=[];conversations.clear();chatScroll=0;reset()}
 function chatWheel(x,y,delta){if(!panel&&historyVisible()&&hit(x,y,chatBounds())){scrollChat(-delta);return true}return false}
 function edge(g,x,y){let e=get_edge(x,y);if(e&&e!==edges[0][1])drawTexture(g,e,x*32,y*32,32,32)}
 function tileAt(g,type,i,x,y){let tx=(type==='item16'?items:tiles)[i%16]?.[Math.floor(i/16)];if(tx)drawTexture(g,tx,x,y,32,32)}
 function aimAt(x,y){for(let e of actors.values()){let s=e.spr;if(x>=s.x&&x<s.x+s.width&&y>=s.y&&y<s.y+s.height&&ps.find(q=>q.id===e.id)?.hp)return e.id}}
 function hoverAt(x,y){let id=aimAt(x,y);if(mainTarget!==id){actors.get(mainTarget)?.spr.mouseout?.();actors.get(id)?.spr.mouseover?.();mainTarget=id}}
-return {openPanel,playerPacket,chatCommand,chatWheel,panelName:()=>panel?.name,typing:()=>chatMode,focusChat,cancelChat,dismissPanel,hudShortcut,takeStatus,observedDrop,observedHUD,attackVisual,impact,mystCue,notice,fxState,pageBag,edge,position,assets,reset,clearWorld,icon,mark,getButton,advance,frameTick,press,ack,cameraPos,sync,move,key,blur,world,drawHud,hudDown,hudUp,hudAlt,hudHover,hudDrag,hoverAt,aimAt,setActor,updateBar,refreshBag,state,fxCast,fxText,tileAt,actionPressed:()=>pressed===ph_action,bag:()=>bagOpen,held:()=>keysHeld.size>0,actor:id=>actors.get(id)}
+return {finishTransition,beginTransition,drawTransition,exchangeDrops,openPanel,playerPacket,visibleChat:()=>chatLines.filter(visibleMessage),chatCommand,chatWheel,panelName:()=>panel?.name,typing:()=>chatMode,focusChat,cancelChat,dismissPanel,hudShortcut,takeStatus,observedDrop,observedHUD,attackVisual,impact,hitResponse,mystCue,notice,fxState,pageBag,edge,position,assets,reset,clearWorld,icon,mark,getButton,advance,frameTick,press,ack,cameraPos,sync,move,key,blur,world,drawHud,hudDown,hudUp,hudAlt,hudHover,hudDrag,hoverAt,aimAt,setActor,updateBar,refreshBag,state,fxCast,fxText,tileAt,actionPressed:()=>pressed===ph_action,bag:()=>bagOpen,bagPage:()=>item_page+1,held:()=>keysHeld.size>0,actor:id=>actors.get(id)}
 })();
 
 let passThrough=null,pending=[],traces=[],simFrame=0,frameStart=0,lastPaint=0,lastTerrain=0,flipTile=false,bagState={},savedBag={},savedSkins={},activeProfile={},testing=false;

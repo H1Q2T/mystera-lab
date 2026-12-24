@@ -12,13 +12,7 @@
  </nav>
 </div>
 
-<nav id="screenBar" aria-label="Game view controls"><div class="modes" aria-label="View"><button id="leaveScreen" title="Return to the lab (V)">← Client Lab</button><span>Game</span></div>
- <div id="gameName"></div>
- <div class="grow"></div>
- <button id="playGame" title="Run or pause (P)">Play</button>
- <button id="fitGame" title="Toggle actual size and fit to window">1∶1</button>
- <button id="fullGame" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
-</nav>
+<div id="playHeading"><h2 class="entry-title" id="pageTitle">Play Mystera Legacy</h2></div>
 <div id="ready">Preparing 237 local textures…</div><div class="layout" id="app" inert><section>
 <div class="panel">
 <div class="tools"><button id="chooseMap" title="World maps">World maps ▾</button><select hidden autocomplete="off" id="preset" aria-label="Scenario"><option>Courtyard duel</option><option>Gatehouse · 2v2</option><option>Three-way fight</option><option>Open practice</option><option>Gale · West base</option><option>Gale · East base</option><option>Blank grid · 500²</option><option disabled>Imported map</option><option selected>Crossroads · 50 × 50</option><option>Bow · observed hit</option><option>Whip · miss</option><option>Mallet · swing</option><option>Unarmed · south</option><option>Whip · diagonal KO</option><option>Unarmed · east</option><option>Range practice</option></select><div class="grow"></div><span id="clock">0.00 s</span><button class="green" id="toggle">▶ Run</button><button id="frame" title="Advance one rendered frame">+1 frame</button><button id="step" title="Advance to the first frame at or after 100 ms">+0.1 s</button><select id="speed" aria-label="Time scale"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="reset" title="Return to the saved setup">↺ Reset</button></div>
@@ -86,6 +80,23 @@
   <b id="activeMap"></b><div class="mapActions"><input id="saveName" aria-label="Snapshot name" maxlength="60" placeholder="Snapshot name"><select id="saveKind" aria-label="Save category"><option value="game">In-game</option><option value="excel">Excel</option><option value="test">Other</option></select><button id="storeArea">Save copy</button></div>
   <div class="mapActions"><button id="transfer" class="green">Map transfer</button><button id="backupCurrent" class="ghost">Export current</button><button id="readArea" class="ghost">Import JSON</button><input id="loadArea" type="file" accept=".json,application/json" hidden></div>
   <div class="mapActions"><button id="relinkMaps" hidden>Reconnect</button><button id="linkMaps">Link maps folder</button><button id="copyMaps" hidden>Back up browser maps</button><button id="unlinkMaps" hidden>Disconnect</button><span id="folderState" role="status"></span></div>
+  <details id="routes" hidden>
+   <summary>Map exits &amp; links</summary>
+   <div id="exitList"></div>
+   <p>Walk past an open edge or step onto a linked tile. Type /travel followed by a map name in chat for a direct jump.</p>
+   <b id="exitOrigin"></b>
+   <div class="mapActions">
+    <select id="linkMap" aria-label="Destination map"></select>
+    <label>X<input id="linkX" type="number" min="0" max="499"></label>
+    <label>Y<input id="linkY" type="number" min="0" max="499"></label>
+   </div>
+   <div class="mapActions">
+    <button id="makeLink" class="green">Link current tile</button>
+    <button id="saveLinks">Export links</button><button id="readLinks">Import links</button>
+    <input id="routeFile" type="file" accept=".json,application/json" hidden>
+   </div>
+   <small id="linkStatus" role="status"></small>
+  </details>
   <div id="worldMsg" role="status"></div>
  </div>
  </div>
@@ -152,6 +163,7 @@
 <dialog id="notes"><h2>Client lab</h2>
 <p><strong>Game view</strong> shares the same scene. Press V to switch views and P to run or pause. I opens Character, M opens Menu and B opens the recipe catalog. Click the myst counter for upgrades. C cycles chats and Enter opens chat. Use /swap 1 7 or /swap 1 8 to put Frostbite or Firewall on Q with the default order.</p>
 <p>The local page follows the supplied Play HTML. The banner and backdrop are bundled from your WebPs. The page uses the supplied desktop layout. Fonts fall back to local equivalents. The menu provides local information only. Accounts, connections and tracking are disabled.</p>
+<p><strong>Travel.</strong> Walk past an open edge or step on a linked tile. From Crossroads, walk east to Market Square or step on the stairs at 32,18 for Snake Pit. World maps → Map exits &amp; links lists routes and lets you link your current tile to another map. Type /travel Catacombs in chat to jump directly. Travel brings your roster and loadouts with you. Some entrances and landing positions are estimates.</p>
 <p><strong>World maps</strong> lists captures and terrain maps under In-game. Percentages show captured tiles. Unknown tiles stay blocked. Find the Galebrook base plan under Excel maps. Choose Other → Custom map to create an empty grid. Paint terrain with Edit map. Imports and new grids are saved automatically. Save copy preserves edits in the chosen category. In project mode, Save to project writes to maps/. Set startup chooses a saved map for future builds. In the standalone file, Link maps folder adds a JSON backup for each new copy. Back up browser maps copies previous saves to that folder. Reconnect it in later versions if prompted. Export JSON for portable backups and reapply custom PNGs separately. Switching scenes replaces unsaved changes. Only the most recent prior map from this panel is kept in memory.</p>
 <p><strong>Crossroads</strong> opens paused with a +3 Short Bow. Click Ember on the map, press P to run and hold Space. Selecting a target alone does no damage. Strike once simulates a single action. Use Esc or Clear target to deselect. Sidebar names switch control. Clicking your own character clears its target.</p>
 <p><strong>Range practice</strong> starts with a Basic Whip and three stationary opponents. Click Ember to try a diagonal strike. Keys 1 and 2 switch between the Simple Bow and Basic Whip with the test supplies. Show range shades reachable tiles green and obstructed tiles red. Turn it off for an unobstructed view.</p>
@@ -161,7 +173,7 @@
 <p><strong>Observed examples</strong> open one frame into each action. Press . to step and Replay to reset. The arrow, whip, weapon swing, damage number, blood, death and myst effects use local adaptations of the captured templates. Random particles use repeatable samples. Damage values appear rounded down and a raw zero displays as Miss. The lab preserves unrounded observations in the trace. The eastward unarmed example also shows the temporary Hunting meter and 21% food from the status update. The unarmed effect supplies direction and the swish cue only. Its directional flash is an estimate. Audio cues are labels only.</p>
 <p><strong>Map coverage</strong> appears in World maps. Each captured tile retains its floor, objects and collision. Hatched tiles are unobserved and stay blocked until painted. Towers jumps to the eastern edge. Use Follow to return.</p>
 <p><strong>Sprite catalog</strong> uses the names and signed IDs in the build list and inventory. Pick a weapon, add supplies or paint a sprite. Except for captured composites, a placed preview uses the icon and an estimated collision rule. Use Block only or Unblock only to override it. The catalog displays recipes but does not manufacture items.</p>
-<p><strong>Controls.</strong> Move with WASD or the arrow keys. Ctrl and a direction turn in place. Hold Space or the action button to repeat. Release before 2.5 seconds to stop. After a longer hold, releasing locks the action on. Tap Space again or move to unlock. Shift requests pickup. Tab opens the 75-slot bag. Click the left or right side of the page number to change pages. Numbers 1–9 use items. Drag between bag slots to swap, double click to use, or right click to drop. Sprite catalog can load the observed login or post-shot inventory and associated step time. These options replace this player’s bag. The first nine slots stay bound to the number keys. In Lab, I opens player settings and B or M opens map tools.</p>
+<p><strong>Controls.</strong> Move with WASD or the arrow keys. Ctrl and a direction turn in place. Hold Space or the action button to repeat. Release before 2.5 seconds to stop. After a longer hold, releasing locks the action on. Tap Space again or move to unlock. Shift requests pickup. Tab opens the 75-slot bag. Use the arrows beside the page number to change pages. Numbers 1–9 use items. Drag between bag slots to swap, double click to use, or right click to drop. Sprite catalog can load the observed login or post-shot inventory and associated step time. These options replace this player’s bag. The first nine slots stay bound to the number keys. In Lab, I opens player settings and B or M opens map tools.</p>
 <p><strong>Cast timing.</strong> Q, E, R, T and F trigger the first five ability slots. The game HUD has up to six active slots with Academic. The Lab bar exposes all eight for testing. Under Edit, set a spell level to zero to disable it, or move spells up and down. Input delay schedules your input. Response ms controls how long the local model takes to answer it. A button can be clicked again before a response arrives. The client starts the overlay on confirmation and checks it every 100 ms. Waiting requests appear above the log.</p>
 <p><strong>Manual confirmation.</strong> Select this mode before requesting an ability. Step time, then Confirm or Reject. Confirm starts the client cooldown only. There is no invented hit, cost, displacement or spell effect. Player movement still runs. Switch modes after Reset for a clean comparison. Logs include the frame, request and response times. Enable frame samples to record position, foot, pose, cooldowns and action state. Export keeps the latest 10,000 events at most.</p>
 <p><strong>Timeline.</strong> Open Timeline and choose Example · Dash to inspect an illustrative sequence, or add your own observations. Use current scene captures positions, players, map, frame rate and calibration. Arm from zero resets to that snapshot and starts in Manual mode. P runs the clock. Re-arm to repeat. Trials use time in milliseconds. Terrain overlays, custom PNGs, active statuses, loose items, cooldowns and movement in progress are excluded. Export a trial to preserve it. Timeline rows survive switching maps until you replace the starting scene.</p>
@@ -196,6 +208,7 @@
 <div class="editorBody"><section>
 <div class="sectionRow"><h3>Character</h3><button type="button" id="refillStats" title="Fill health and raise myst to at least 2,000">Refill HP &amp; myst</button></div><div class="fields">
 <label>Name<input id="name" required maxlength="12" pattern=".*\S.*"></label><label>Controller<select id="auto"><option value="0">Manual</option><option value="1">Auto</option></select></label>
+<label>Party<select id="party"><option>None</option><option>Party 1</option><option>Party 2</option><option>Party 3</option><option>Party 4</option><option>Party 5</option><option>Party 6</option></select></label>
 <label>Team / Tribe<select id="team"><option>Jade</option><option>Ember</option><option>Indigo</option><option>Gold</option><option>Rose</option><option>Sky</option></select></label>
 <label>Step time (ms)<input id="pace" type="number" min="100" max="2000" required></label>
 <label>Max HP<input id="max" type="number" min="1" max="9999" required></label><label>Current HP<input id="hp" type="number" min="0" max="9999" required></label>

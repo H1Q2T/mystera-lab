@@ -174,10 +174,10 @@ function openWorld(){
  $('findArea').value='';$('saveName').value=sceneName;
  $('saveKind').value=mapKind;mapFilter='all';
  $('worldMsg').textContent=projectMode?'Imports and new grids save in maps/. Save to project after editing, then commit maps/.':'Imports and new grids save automatically. Use Save copy after edits. Link a dedicated folder to keep JSON copies across versions.';
- $('world').showModal();fillAreas((activePreset===7&&areaCopies.find(o=>o.name===sceneName&&kindOf(o.data)===mapKind))||{i:activePreset===5?4:activePreset});$('areas').scrollTop=0
+ showExits();$('world').showModal();fillAreas((activePreset===7&&areaCopies.find(o=>o.name===sceneName&&kindOf(o.data)===mapKind))||{i:activePreset===5?4:activePreset});$('areas').scrollTop=0
 }
 function bindWorld(){
- bindProject();
+ bindProject();bindExits();
  $('chooseMap').onclick=openWorld;
  $('relinkMaps').onclick=()=>connectFolder(rememberedFolder);$('linkMaps').onclick=()=>connectFolder();$('unlinkMaps').onclick=disconnectFolder;$('copyMaps').onclick=backupCopies;
  for(let k of ['all','game','excel','test'])$(k+'Maps').onclick=()=>{mapFilter=k;fillAreas();$('areas').scrollTop=0};
