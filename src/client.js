@@ -244,18 +244,18 @@ function move(p,d,turn=false){
  e.dir=p.face=d;pose(e);
  if(e.id!==me&&(block(x,y,p)||on(x,y)))return false;
  e.last_check=now;e.cur_speed=stepDuration(p);e.move(x,y);p.x=e.x;p.y=e.y;p.face=e.dir;
- if(p.x===x&&p.y===y){if(p.build)p.build.steps++;p.walk=clock+e.cur_speed;enterPortal(p);return true}return false
+ if(p.x===x&&p.y===y){recoverStep(p);p.walk=clock+e.cur_speed;enterPortal(p);return true}return false
 }
 function position(p,x,y,d,s){
  let e=actors.get(p.id);if(!e)return;let msg={id:p.id,x,y,d,s};
- playerEvent(msg,e);p.x=e.x;p.y=e.y;p.face=e.dir;p.pace=s;p.goal=null;pose(e);
+ playerEvent(msg,e);e.reportedPace=s;p.x=e.x;p.y=e.y;p.face=e.dir;p.pace=s;p.goal=null;pose(e);
  record('position update',p,{reported:msg,rendered:[e.spr.x,e.spr.y]})
 }
 function frameTick(){tickSkill();stepTransition();
  effects.process(f=>f.update());
  let p=player();for(let i=0;i<4;i++)moves[i].isDown=keysHeld.has(i)||padDir===i;
  for(let q of ps){if(!q.hp)continue;let e=actors.get(q.id);
- if(q.x!==e.x||q.y!==e.y)syncMotion(e,q);e.dir=q.face;e.cur_speed=stepDuration(q);
+ if(q.x!==e.x||q.y!==e.y)syncMotion(e,q);e.dir=q.face;if(e.still())delete e.reportedPace;e.cur_speed=e.reportedPace??stepDuration(q);
  const was=e.still(),ox=q.x,oy=q.y;
  if(was&&q===p&&!keyCtrl.isDown&&!jv.transition){
   const d=[1,3,2,0].find(i=>moves[i].isDown);
@@ -264,7 +264,7 @@ function frameTick(){tickSkill();stepTransition();
  e.update();q.face=e.dir;q.x=e.x;q.y=e.y;
  if(was&&!e.still())q.walk=clock+e.cur_speed;
  if(ox!==q.x||oy!==q.y){
-  if(q.build)q.build.steps++;
+  recoverStep(q);
   if(enterPortal(q))return
  }
  }

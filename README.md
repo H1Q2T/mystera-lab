@@ -79,13 +79,21 @@ Fresh practice fighters start at level 200 with 50,000,000 myst, all 12 traits, 
 
 Use **Players → Edit → Equipment, upgrades & combat** to compare gear, ranks, skill levels, enchantments and individual rune stacks. **Max fighter** applies the new defaults to an old roster. **Bare fighter** sets a level 60 baseline. Click **Apply** to keep changes. Saved setups and the original packet examples retain their own values. Use **Save setup** to make an in-fight change such as an upgrade purchase part of the reset state.
 
-Ten upgrades have documented caps. Three have no confirmed limit, so the editable starting ranks are Pack Rat 20, Vitality 30 and Ascension 28. Their controls stop at the last priced row in the reference. Equip-level requirements are advisory in the lab. Five items lack a confirmed sprite and still contribute stats. Inventory weight counts known items only.
+Ten upgrades have documented caps. Three have no confirmed limit, so the editable starting ranks are Pack Rat 20, Vitality 30 and Ascension 28. Known prices take priority. For experimentation the lab extrapolates Pack Rat ×1.5, Vitality ×1.35 and Ascension with a 72,000 increase in successive price differences, stopping at the wallet limit. These are estimates. Equip-level requirements are advisory in the lab. Five items lack a confirmed sprite and still contribute stats. Inventory weight counts known items only.
 
 The default fighter has 25 Glowing stacks. In this model that bypasses all armor. Reduce Glowing when testing armor and keep in mind that shield blocks are independent. Reset restarts the seeded damage rolls. Check the combat trace for misses, penetration, blocks and criticals. **Fight assumptions** affects the whole session. Damage order, hit bounds, timing, terrain modifiers and status behavior still need direct measurements. Tier 3 Dash and Whirlwind use the observed 2 and 5 second timers, overriding the 3 seconds listed for each in the reference.
 
 A lethal attack or damaging spell triggers the supplied death and myst return effects once. The capture gives a final myst balance, so the model leaves reward amounts unset. Shield blocks log the shake and shield cues, health in thousandths, floating damage, blood and skill status as separate packets. The block motion is estimated. The sound names appear in traces only. The client images include the map font atlas but no descriptor, so the counter and map title use measured glyph bounds and approximate spacing.
 
 The source tables, uncertainties and citations are in config/players.json and the editor's **Data JSON** download. They include reference data beyond the combat model. There is no live progression service, crafting economy or complete food simulation. The UI uses a local Canvas adapter and approximate glyph spacing for the myst counter.
+
+### Combat calibration in 0.13
+
+The historical reference in config/players.json is overlaid by src/balance.js for gameplay and the Data JSON export. Base attack is 1, bare fighter myst is 25 and base critical chance is zero. Critical damage defaults to double. Per-hit PvP damage is capped at a quarter of target max HP, rounded down with a 1 HP minimum. NPC targets are exempt. Shield delays are additive before Quick (-100 ms). Bare fists retain the provisional 750 ms interval.
+
+Character speed displays up to 1750. Internal movement retains excess speed against penalties, with a 100 ms minimum step for simulation stability. The existing speed conversion gives 500 ms at 1500 speed. The actual conversion needs measurements. Frostbite applies 600 points per hit across all ranks. Recovery defaults to 10 per successful step. Raw Caraway subtracts 100 slow and gives 100 temporary speed, losing 10 per step. Recovery and Caraway interaction are estimates. Recalibrate old Frostbite presets that used a multiplier.
+
+Use Fight assumptions to set poison duration and fixed blade HP per second or creature damage as a percentage per second. Zero disables application. Extract dosage is unknown. Healing potions use an estimated min(400, 100 + Healing + 20% max HP), halved when poisoned. Serenity adjusts the projected XP bonus in Wellington. No passive XP or progression server runs. Fountains use captured terrain sprites 309 and 310, healing 80 in Market Square and Newbie Village or to full on Underworld or UW maps.
 
 ## Implementation notes
 

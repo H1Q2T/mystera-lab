@@ -9,7 +9,7 @@ function editBuild(p) {
   draftBuild=newBuild();$('myst').value=defaultMyst;$('maxSpells').click();
   $('creatureMode').checked=false;showBuild();calculateDraft(true)
  };
- $('baseBuild').onclick=()=>{draftBuild=newBuild(false);draftBuild.level=60;showBuild();calculateDraft(true)};
+ $('baseBuild').onclick=()=>{draftBuild=newBuild(false);draftBuild.level=60;$('myst').value=25;showBuild();calculateDraft(true)};
  $('exportNumbers').onclick=()=>download('Mystera-Player-Data.json',playerData);
  showBuild()
 }
@@ -23,7 +23,7 @@ function calculateDraft(fill=false){
 function previewBuild(){
  const b=draftBuild,s=derived(b),weapon=gearByName.get(b.gear.weapon.name);
  const req=Math.max(0,...equipped(b).map(a=>equipmentLevel(a)??0));
- $('buildInfo').textContent=s.armor+' · '+s.interval+' ms · '+s.crit+'% crit · '+s.block+'% block · '+Math.min(100,s.piercing+s.innate)+'% pierce · '+s.speed+' speed.'+
+ $('buildInfo').textContent=s.armor+' · '+Math.min(100,s.def*s.rate).toFixed(1)+'% mitigation before penetration · '+s.interval+' ms · '+s.crit+'% crit · '+s.block+'% block · '+Math.min(100,s.piercing+s.innate)+'% pierce · '+s.speed+' speed.'+
   (playerData.weapon_classes[weapon?.category]?.two_handed?' Shield inactive with this weapon.':'')+
   (b.level<req?' Level '+req+' required in game. Lab permits testing below that level.':'')+
   (equipped(b).some(a=>equipmentLevel(a)==null)?' Some equip levels are unknown.':'');
@@ -46,6 +46,7 @@ function showBuild(){
   row.append(input);parent.append(row)
  }
  const ranks=group('Level & upgrades');
+ field(ranks,'Serenity in Wellington',!!b.serenity,'check',x=>b.serenity=x);
  field(ranks,'Level',b.level,3000,x=>b.level=x);
  field(ranks,'Reincarnations',b.lives,1000,x=>b.lives=x);
  for(const u of progression)field(ranks,u.name+(u.rank_cap?' / '+u.rank_cap:' *'),b.ranks[u.name],tierLimit(u),x=>b.ranks[u.name]=x);
@@ -76,7 +77,9 @@ function showBuild(){
   for(const {name:n} of playerData.runes)field(g,n,a.runes[n],cap,x=>a.runes[n]=x);
  }
  const t=group('Fight assumptions · shared for this session');
- for(let [k,label,limit,step] of [['hitRolls','Check accuracy','check'],['baseHit','Base hit %',200,1],['critical','Critical ×',10,.1],['variance','Damage ±',100,1],['daggerFactor','Dagger vs armor ×',1,.01],['intimidateDodge','Dodge penalty',100,1]])
+ for(let [k,label,limit,step] of [['hitRolls','Check accuracy','check'],['baseHit','Base hit %',200,1],['critical','Critical ×',10,.1],['variance','Damage ±',100,1],['recovery','Frostbite recovery / step',600,1],
+ ['poisonDps','PvP blade poison HP/s',9999,1],['poisonPct','Creature poison %/s',100,.1],
+ ['poisonSeconds','Poison seconds (0 off)',600,1],['intimidateDodge','Dodge penalty',100,1]])
   field(t,label,tuningDraft[k],limit,v=>tuningDraft[k]=v,0,step);
  previewBuild()
 }

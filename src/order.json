@@ -9,6 +9,7 @@
   "hud.js",
   "effects.js",
   "data.js",
+  "balance.js",
   "players.js",
   "combat.js",
   "input.js",

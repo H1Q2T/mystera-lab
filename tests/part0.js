@@ -38,7 +38,7 @@ advance(550);assert(traces.some(t=>t.event==='sound cue'&&t.sound==='myst'));dra
 [a,b]=setup(10);assert.equal(Client.fxState()[1].label,'Miss');assert.equal(b.hp,200);
 [a,b]=setup(14);let east=traces.find(t=>t.event==='visual');eq([east.kind,east.d,east.sound,east.source],['swing',1,'swish','estimated']);assert.equal(Client.fxState().length,1);assert.equal(weapon(a),0);assert.equal(b.hp,b.max);testlabel('zero displays Miss, unarmed direction 1 and status without duplicate attack');
 assert.equal(a.food,21);assert(traces.some(t=>t.event==='observed status'&&t.k===67.64&&t.q===0));draw('hunting');advance(3600);draw('exp');testlabel('captured status HUD and skill fade');
-[a,b]=setup(15);clickActor(b);play(true);space(true);advance(2600);space(false);tick();assert(Client.state().latched);let nshots=countShots();advance(810);assert(countShots()>nshots);space(true);tick();space(false);tick();assert(!Client.state().latched);let oldShots=countShots();advance(850);assert.equal(countShots(),oldShots);testlabel('ranged action latch, automatic repeats and tap to unlock');
+[a,b]=setup(15);clickActor(b);play(true);space(true);advance(2600);space(false);tick();assert(Client.state().latched);let nshots=countShots();advance(1200);assert(countShots()>nshots);space(true);tick();space(false);tick();assert(!Client.state().latched);let oldShots=countShots();advance(850);assert.equal(countShots(),oldShots);testlabel('ranged action latch, automatic repeats and tap to unlock');
 $('showRange').checked=false;
 
 

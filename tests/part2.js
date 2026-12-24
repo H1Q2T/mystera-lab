@@ -10,10 +10,10 @@ assert.equal(Object.keys(art).length,237);draw('start');
 let [a,b]=ps;
 testlabel('six samples, trajectory, eight rotations, zero, cleanup and replay');
 [a,b]=setup();$('motionLog').checked=true;wall.add(idOf(6,3));assert(!walk(a,0));assert(!walk(a,0));advance(500);console.log('wall',traces.map(t=>t.event));assert.equal(traces.filter(t=>t.event==='turn').length,1);assert(!traces.some(t=>t.event==='move'));
-assert(walk(a,1));assert.equal(a.x,7);advance(100);assert(!Client.actor(a.id).still());advance(150);assert(Client.actor(a.id).still());tick();assert(walk(a,3,true));assert.equal(a.x,7);console.log('walking',traces.map(t=>t.event));assert(traces.some(t=>t.event==='move'));assert(traces.some(t=>t.event==='stop'));
-testlabel('250 ms movement and repeated wall contact');
+assert(walk(a,1));assert.equal(a.x,7);advance(50);assert(!Client.actor(a.id).still());advance(150);assert(Client.actor(a.id).still());tick();assert(walk(a,3,true));assert.equal(a.x,7);console.log('walking',traces.map(t=>t.event));assert(traces.some(t=>t.event==='move'));assert(traces.some(t=>t.event==='stop'));
+testlabel('Uncapped build movement and repeated wall contact');
 [a,b]=setup();mode('manual');for(let k of 'qertf')keypress(k);eq(pending.map(a=>a.i),[0,2,1,6,3]);settle(pending[0],'accept');assert.equal(a.myst,defaultMyst);assert.equal(b.hp,b.max);settle(pending[0],'reject');assert(Client.getButton(a,2).ready);advance(2100);assert(Client.getButton(a,0).ready);
-mode('model');$('lag').value='150';[a,b]=setup();act(0);advance(100);assert.equal(pending.length,1);advance(50);assert.equal(a.x,9);assert.equal(b.hp,1189);assert.equal(a.myst,defaultMyst-15);$('lag').value='0';
+mode('model');$('lag').value='150';[a,b]=setup();act(0);advance(100);assert.equal(pending.length,1);advance(50);assert.equal(a.x,9);assert.equal(b.hp,1204);assert.equal(a.myst,defaultMyst-15);$('lag').value='0';
 testlabel('keyboard order, manual confirm, reject and delayed model');
 [a,b]=setup();for(let i=0;i<9;i++){
  [a,b]=setup();a.lv[5]=5;a.lv[7]=3;Client.reset();pos(b,7,4);if(i===4)a.hp=50;act(i);assert(traces.some(t=>t.event==='model outcome'&&t.i===i||i===8&&t.event==='attack'));advance(200);draw('spell'+i);advance(500);if(i===4)assert.equal(a.hp,743);if(i===6)assert(b.mute>clock);if(i===7)assert(fire.length);advance(5200)

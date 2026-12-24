@@ -25,9 +25,9 @@ function statSnapshot(p){
  const weight=bagFor(p).reduce((s,o)=>s+(o?(gearBySprite.get(o.spr)?.weight??playerData.tools.find(t=>t.client?.sprite===o.spr)?.weight??0)*o.qty:0),0);
  const refund=progression.reduce((v,u)=>v+(u.ranks[b.ranks[u.name]-1]?.cumulative_myst||0),0);
  const t=Math.floor(clock/60000);
- return {level:String(b.level),attack:p.atk,defense:p.def,hp:p.hp+'/'+p.max,speed:2000-stepDuration(p),crit_chance:pct(a.crit),
+ return {level:String(b.level),attack:p.atk,defense:p.def,hp:p.hp+'/'+p.max,speed:Math.min(1750,2000-stepDuration(p)),crit_chance:pct(a.crit),
   traits:b.traits.join(',').toLowerCase(),exp_to_level:Math.ceil((200+400*b.level)*(1-(p.exp||0)/100)),time_alive:Math.floor(t/60)+' hrs '+t%60+' mins',
-  angel_dust:b.dust,dust_earned:b.earned,myst_refund:Math.floor(refund*b.ranks['Lasting Legacy']/10),weight:weight+'/'+a.capacity,steps:b.steps,exp_bonus:pct(a.exp),myst_bonus:pct(a.myst),daily_bonus:pct(b.daily)}
+  angel_dust:b.dust,dust_earned:b.earned,myst_refund:Math.floor(refund*b.ranks['Lasting Legacy']/10),weight:weight+'/'+a.capacity,steps:b.steps,exp_bonus:pct(Math.round(experienceYield(100,a.exp,b.serenity)-100)),myst_bonus:pct(a.myst),daily_bonus:pct(b.daily)}
 }
 function upgradesFor(p){
  return upgradeSchema.map(({n,s,d,u})=>{
@@ -166,7 +166,7 @@ function openPanel(type,packet=playerPacket(type),page=0,selected=''){
    b.gear=old.gear;b.dust=old.dust+old.earned;
    const pool=playerData.traits.map(t=>t.name);
    for(const t of playerData.angel_dust)if(t.required_dust<=b.dust)b.traits.push(...pool.splice(Math.floor(battleRoll()*pool.length),1));
-   p.build=b;p.myst=Math.min(99999999,refund);p.lv=[0,0,1,0,0,0,0,0,1];p.cd.fill(0);p.slow=p.shell=p.wind=p.mute=0;p.exp=0;
+   p.build=b;p.myst=Math.min(99999999,refund);p.lv=[0,0,1,0,0,0,0,0,1];p.cd.fill(0);p.caraway=p.poisonUntil=p.slow=p.shell=p.wind=p.mute=0;p.exp=0;
    recalc(p,true);record('reincarnate',p,{skill:n,refund:p.myst});reset();spellCards();roster();refresh()
   },26,12,!!obj.able)
  }else if(type==='commands')showCommands(packet.d);

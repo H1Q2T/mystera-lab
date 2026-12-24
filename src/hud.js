@@ -61,7 +61,7 @@ function hudAlt(x,y,drop){let v=hudHit(x,y);if(v?.do_drag){if(drop)dropItem(v.sl
 function hudHover(x,y){let v=hudHit(x,y);inv.forEach(n=>{if(n===v&&!drag)n.mouse_over();else n.mouse_out()});return jv.ability.indexOf(v)}
 function drawHud(g){
  if(!$('hud').checked||pan||editWalls)return;
- let p=player(),buffs=[];if(p.burden)buffs.push({s:1,t:'Burdened'});if(p.shell>clock)buffs.push({s:6,t:'Shell '+Math.floor((p.shell-clock)/1000)+'s'});if(p.slow>clock)buffs.push({s:1,t:'Frostbite'});if(p.mute>clock)buffs.push({s:2,t:'Intimidate'});
+ let p=player(),buffs=[];if(p.burden)buffs.push({s:1,t:'Burdened'});if(p.shell>clock)buffs.push({s:6,t:'Shell '+Math.floor((p.shell-clock)/1000)+'s'});if(p.slow>0)buffs.push({s:1,t:'Frostbite'});if(p.mute>clock)buffs.push({s:2,t:'Intimidate'});
  let equip=weapon(p),under=loose.find(o=>o.x===p.x&&o.y===p.y)?.spr||0;
  statusEvent({type:'s',h:Math.round(p.hp/p.max*100),f:p.food??50,p:p.myst,e:p.exp??0,q:equip,u:under,b:buffs});
  drawControls(g);paintNode(g,ui_container);drawMyst(g);

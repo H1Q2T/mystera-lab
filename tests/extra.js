@@ -36,12 +36,12 @@ for(let [x,y] of [[17,9],[17,150],[120,44],[500,500]]){
 }
 let ex=exportState();assertThrows({...ex,W:501});assertThrows({...ex,H:0});assertThrows({...ex,partial:'true'});assertThrows({...ex,sceneName:{}});assertThrows({...ex,blocks:[250000]});
 logpass('rectangular map boundaries, round trips, validation');
-for(let [id,x,y,ms] of [[482,7,6,1100],[507,7,6,1100],[793,3,3,1400],[794,3,3,1200]]){
+for(let [id,x,y,ms] of [[482,7,6,1100],[507,7,6,1100],[793,3,3,1200],[794,3,3,1200]]){
  importState(structuredClone(ex));let [a,b]=ps;setWeapon(a,id);Client.mark(b.id);
  b.x=a.x+x;b.y=a.y;Client.sync(b);
  assert.equal(rangedIssue(a,b),'');assert(attackCells(a).some(([x,y])=>x===b.x&&y===b.y));
  b.x++;assert.equal(rangedIssue(a,b),'Out of range');b.x=a.x;b.y=a.y+y+1;assert.equal(rangedIssue(a,b),'Out of range');b.y--;
- assert(tryAttack(a));assert.equal(a.cd[8]-clock,ms-100+(isWhip(id)?400:0));assert(!tryAttack(a));activeProfile['8-1']={...defaults(8,1),cd:800};assert.equal(rule(a,8).cd,800);delete activeProfile['8-1'];
+ assert(tryAttack(a));assert.equal(a.cd[8]-clock,ms-100+(isWhip(id)?500:0));assert(!tryAttack(a));activeProfile['8-1']={...defaults(8,1),cd:800};assert.equal(rule(a,8).cd,800);delete activeProfile['8-1'];
 }
 logpass('four weapons, both axis limits, corners, cooldowns and calibration');
 setup(15);let a=player();a.shortVertical=5;a.bowVertical=2;importState(structuredClone(exportState()));a=player();setWeapon(a,482);assert.equal(verticalReach(a),2);setWeapon(a,507);assert.equal(verticalReach(a),5);

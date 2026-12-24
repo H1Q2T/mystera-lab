@@ -121,7 +121,7 @@ function changeArea(name,point=null,edge=null){
   [q.x,q.y]=spots[i];q.lockOn=null;q.goal=null;q.walk=clock;q.wind=0;q.anim=null;
   if(q!==p)q.next=Math.max(q.next||0,clock+450)
  });
- if(edge){p.face=edge.face;if(p.build)p.build.steps++}
+ if(edge){p.face=edge.face;recoverStep(p)}
  loadGates(structuredClone(d.gates??[]));for(let gate of gates.values())uid=Math.max(uid,gate.owner);
  activePreset=name==='Crossroads'?8:7;$('preset').selectedIndex=activePreset;
  customSetup=false;replayingOriginal=false;noteSave('');

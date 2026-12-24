@@ -1,7 +1,7 @@
 
 // The reference includes provenance and unknown values. Keep assumptions used
 // in free play separate from the captured numbers and literal packet examples.
-const playerData=@@players@@;
+
 const gearByName=new Map(playerData.equipment.map(g=>[g.name,g]));
 const gearBySprite=new Map(playerData.equipment.filter(g=>g.client).map(g=>[g.client.sprite,g]));
 const progression=playerData.upgrades;
@@ -19,7 +19,7 @@ const upgradeSchema=[
  ['cap',158,'Boost your level cap without reincarnating: +5 Levels'],['refund',323,'Gain back some of your spent myst after reincarnating: +10% Refunded'],
  ['ability',336,'Increase your active ability slots by 1']
 ].map(([n,s,d],i)=>({n,s,d,u:progression[[0,1,2,4,3,5,6,7,8,9,10,11,12][i]]}));
-const modelDefaults={variance:10,critical:2.5,baseHit:100,daggerFactor:.5,intimidateDodge:20,hitRolls:true};
+const modelDefaults={variance:10,critical:2,baseHit:100,recovery:10,poisonDps:0,poisonPct:0,poisonSeconds:0,intimidateDodge:20,hitRolls:true};
 let battleTuning={...modelDefaults};
 function newPiece(name,full=true){
  const m=gearByName.get(name),two=playerData.weapon_classes[m?.category]?.two_handed,cap=two?10:5;
@@ -39,6 +39,7 @@ function newBuild(full=true){
 function activeSlots(p){return p.build?1+p.build.ranks.Academic:6}
 function validateBuild(b,ok,num){
  ok(b&&typeof b==='object'&&b.ranks&&b.gear&&b.skills&&b.stars&&b.offsets&&typeof b.pvp==='boolean');
+ if(b.serenity!=null)ok(typeof b.serenity==='boolean');
  for(let k of ['level','steps','lives','dust','earned','daily','hunt'])ok(num(b[k],0,k==='level'?3000:1e10));
  for(let k of ['max','def','atk','pace'])ok(b.offsets[k]==null||num(b.offsets[k],-9999,9999));
  ok(Array.isArray(b.traits)&&b.traits.length<=12&&new Set(b.traits).size===b.traits.length&&b.traits.every(n=>playerData.traits.some(t=>t.name===n)));
@@ -62,7 +63,7 @@ function equipmentLevel(a){
 }
 function derived(b){
  const rank=n=>b.ranks[n],trait=n=>b.traits.includes(n)?1:0;
- let max=80+b.level*2+rank('Vitality')*25+30*trait('Sturdy'),atk=2+rank('Combat Drills')+3*trait('Strong'),def=rank('Defender')+3*trait('Tough');
+ let max=80+b.level*2+rank('Vitality')*25+30*trait('Sturdy'),atk=1+rank('Combat Drills')+3*trait('Strong'),def=rank('Defender')+3*trait('Tough');
  const skills={},runes={},cap=10+10*rank('Skill Mastery');
  let blue=0,armor='Unarmored',shield=null,weaponClass='Unarmed',delay=0;
  for(let n of jobNames){let stars=b.stars[n]||0;blue+=stars;skills[n]=Math.max(10*stars,Math.min(cap,b.skills[n]+10*stars))}
@@ -79,9 +80,9 @@ function derived(b){
  }
  for(let n of jobNames)skills[n]=Math.min(100,skills[n]);
  const profile=playerData.armor_profiles.find(g=>g.category===armor),skill=skills[armor==='Unarmored'?armor:armor+' Armor'];
- const speed=Math.min(1750,1500+3*skills.Exploration+60*trait('Fast')+8*runes.Humming);
+ const speed=1500+3*skills.Exploration+60*trait('Fast')+8*runes.Humming;
  const cls=playerData.weapon_classes[weaponClass];
- return {max,atk,def,speed,pace:2000-speed,skills,runes,armor,profile,weaponClass,cap,blue,
+ return {max,atk,def,speed,pace:Math.max(100,2000-speed),skills,runes,armor,profile,weaponClass,cap,blue,
   interval:Math.max(100,(gearByName.get(b.gear.weapon.name)?.attack_interval_ms||750)+delay-100*trait('Quick')),
   crit:rank('Savagery')+4*trait('Deadly')+runes.Stained,
   hit:4*rank('Precision')+10*trait('Precise')+skills[weaponClass]*cls.hit_bonus_at_skill_100/100,
@@ -157,7 +158,6 @@ function damageRoll(p,q,raw,i){
  const mastery=Math.floor(a.skills[a.weaponClass]/5)+Math.floor(a.skills[q.creature?'Hunting':'Assassin']/2);
  const variance=Math.floor(battleRoll()*(2*t.variance+1))-t.variance;
  let base=(raw+mastery*(raw/Math.max(1,p.atk)))*(critical?t.critical:1)+variance;
- if(a.weaponClass==='Dagger'&&['Medium','Heavy'].includes(b.armor))base*=t.daggerFactor;
  const amount=Math.max(1,Math.round(base*(1-(1-penetration/100)*mitigation/100)*(1-reduction/100)));
  return {amount,mastery,variance,chance,critical,blocked,reduction,penetration,mitigation}
 }
@@ -168,16 +168,18 @@ function stepDuration(p){
   // Positive speed shortens a step. Only mapped surfaces are known here.
   const terrainDelta=tile===105?-200:[1,526,234].includes(tile)?50:0;
   const combatDelta=p.recent>clock?statsFor(p).profile.wiki_combat_speed_delta:0;
-  dt=Math.max(Math.min(p.pace,250),dt-terrainDelta-combatDelta)
+  const excess=Math.max(0,statsFor(p).speed-1900);
+  dt-=terrainDelta+combatDelta+excess
  }
- return dt*(p.slow>clock?(p.slowFactor||2):1)
+ return Math.max(100,dt+(p.slow||0)-(p.caraway||0))
 }
 function useRemedy(p,o){
+ if(o.spr===77){p.caraway=100;p.slow=Math.max(0,(p.slow||0)-100);return true}
  if(!p.build||o.spr!==242&&o.spr!==767&&o.spr!==323&&o.spr!==324)return null;
  if(o.spr===242){
   if(p.hp===p.max||p.potionUntil>clock)return false;
   const old=p.hp;p.potionUntil=clock+15000;
-  p.hp=Math.min(p.max,p.hp+Math.min(400,100+(p.build?statsFor(p).skills.Healing:0)+(p.poisonUntil>clock?0:Math.floor(p.max*.2))));
+  p.hp=Math.min(p.max,p.hp+potionAmount(p));
   Client.updateBar(p,old);record('heal',p,{amount:p.hp-old,source:'potion'})
  }else if(o.spr===767){p.aloe=clock+1000;p.aloeTicks=5}
  else if(o.spr===324)p.poisonUntil=0;
@@ -185,6 +187,12 @@ function useRemedy(p,o){
  return true
 }
 function tickPlayer(p){
+ if(p.poisonTick&&p.poisonTick<=clock&&p.poisonTick<=p.poisonUntil){
+  p.poisonTick+=1000;
+  const source=ps.find(q=>q.id===p.poisonSource);
+  if(source)applyHit(source,p,{amount:p.poisonDamage,poison:true},9);
+  if(!p.hp)return
+ }
  if(p.unstuckAt&&clock>=p.unstuckAt){
   p.unstuckAt=0;let spot=free();if(spot){[p.x,p.y]=spot;Client.sync(p)}
  }

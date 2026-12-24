@@ -39,7 +39,7 @@ function world(g){
  drawHigh(g);
  if($('showFX').checked)paintNode(g,effect_container);
  for(let e of list){let p=ps.find(q=>q.id===e.id);paintNode(g,e.title);if(e.hpbar)paintNode(g,e.hpbar);
- if($('inspect').checked){let txt=p.wind?'Casting':p.mute>clock?'Silence':p.slow>clock?'Slow':p.shell>clock?'Shell':'';let x=e.spr.x+e.halfx,y=e.spr.y-14;g.font='10px monospace';g.textAlign='center';g.fillStyle='#ffedaf';if(txt){rect(g,'#111a',x-24,y-10,48,13);g.fillStyle='#ffedaf';g.fillText(txt,x,y)}
+ if($('inspect').checked){let txt=p.wind?'Casting':p.mute>clock?'Silence':p.slow>0?'Slow':p.shell>clock?'Shell':'';let x=e.spr.x+e.halfx,y=e.spr.y-14;g.font='10px monospace';g.textAlign='center';g.fillStyle='#ffedaf';if(txt){rect(g,'#111a',x-24,y-10,48,13);g.fillStyle='#ffedaf';g.fillText(txt,x,y)}
  g.strokeStyle=col(p);g.lineWidth=1;g.strokeRect(e.x*32+.5,e.y*32+.5,31,31);let [u,v]=dir[e.dir];rect(g,col(p),e.x*32+14+u*14,e.y*32+14+v*14,4,4)}}
 }
 

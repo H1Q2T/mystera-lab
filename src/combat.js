@@ -32,7 +32,7 @@ function reachFor(p){
 function verticalReach(p){
  let id=weapon(p);return isBow(id)?rangeSetting(p,id===482?'bowVertical':'shortVertical'):reachFor(p)
 }
-const swingTime={482:1100,507:1100,793:1400,794:1200};
+const swingTime={482:1100,507:1100,793:1200,794:1200};
 function selectedEnemy(p){return ps.find(q=>q.id===p.lockOn&&q.hp>0&&q!==p)}
 function clearLinks(id){for(let p of ps)if(p.lockOn===id||p.id===id)p.lockOn=null}
 const separation=(p,q)=>Math.hypot(q.x-p.x,q.y-p.y);
@@ -157,21 +157,21 @@ function defaults(i,v){
  [[5,4,3],[5,50,200],[2,3,4],[1.5,2,3]],
  [[120,108,90,80,60],[20,60,100,200,400],[0,0,0,0,0],[1,1,1,1,1]],
  [[60,60,60,60,60],[10,50,100,250,500],[3,6,7,8,8],[.15,.25,.35,.45,.55]],
- [[30,25,20,15,10],[5,10,50,100,150],null,[2,2,2,2,2]],
+ [[30,25,20,15,10],[5,10,50,100,150],null,[600,600,600,600,600]],
  [[40,35,30,25],[25,100,200,400],[2,3,4,5],[0,0,0,0]],
- [[45,30,15],[25,100,300],[2,2,2],[.13,.16,.19]],
+ [[45,30,15],[25,100,300],[2,2,2],[.25,.25,.25]],
  [[.75],[0],[1],[1]]
  ][i],j=v-1;
  const t=abilityData[i]?.[j];
  // The supplied login reported these two max-tier timers directly.
  const observed=v===3?(i===0?2:i===2?5:null):null;
- return {cd:1000*(observed??t?.cooldown_s??ranks[0][j]),cost:t?.myst_cost??ranks[1][j],reach:t?.forward_tiles??t?.range_tiles??ranks[2][j],power:t?.damage_multiplier??(t?.heal_max_hp_pct?t.heal_max_hp_pct/100:ranks[3][j]),duration:t?.duration_s?t.duration_s*1000:[0,0,0,2000+1000*v,0,1000+500*v,[6000,8000,10000,6000][j],5000,0][i],wind:i===6?500:0,icon:icons[i],fx:fxSprites[i],frames:[60,20,20,180,96,90,30,350,36][i]}
+ return {cd:1000*(observed??t?.cooldown_s??ranks[0][j]),cost:t?.myst_cost??ranks[1][j],reach:t?.forward_tiles??t?.range_tiles??ranks[2][j],power:t?.damage_multiplier??(t?.heal_max_hp_pct?t.heal_max_hp_pct/100:ranks[3][j]),duration:t?.duration_s?t.duration_s*1000:[0,0,0,2000+1000*v,0,0,[6000,8000,10000,7000][j],5000,0][i],wind:i===6?500:0,icon:icons[i],fx:fxSprites[i],frames:[60,20,20,180,96,90,30,350,36][i]}
 }
 function area(p,i){
  let [a,b]=dir[p.face],v=p.lv[i],arr=[];if(!v)return arr;
  let range=rule(p,i).reach;
  if(i===8)return attackCells(p);
- if(i===0&&$('dashLoss').checked)range=Math.max(1,range-(p.recent>clock?1:0)-(p.slow>clock?1:0));
+ if(i===0&&$('dashLoss').checked)range=Math.max(1,range-(p.recent>clock?1:0)-(p.slow>0?1:0));
  if(i===0||i===1){for(let j=1;j<=(i===1?1:range);j++){let x=p.x+j*a,y=p.y+j*b;if(block(x,y,p))break;arr.push([x,y]);if(on(x,y))break}}
  else if(i===5){
   // A Firewall on either edge also cuts off the center and opposite lane.

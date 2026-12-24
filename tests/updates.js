@@ -42,7 +42,7 @@ assert(traces.some(t=>t.packet?.tpl==='shield'));
 console.log('PASS observed shield sequence, independent health bar and number, model block dispatch');
 scenario(true);[a,b]=ps;
 const total=a.myst;
-hurt(a,b,9999,7);hurt(a,b,9999,7);tick();
+b.creature="Creeper";hurt(a,b,9999,7);hurt(a,b,9999,7);tick();
 assert.equal(Client.fxState().map(s=>s.kind).join(','),'number,blood,death,myst');
 assert.equal(traces.find(t=>t.packet?.tpl==='myst').packet.d,a.id);
 assert.equal(traces.find(t=>t.packet?.tpl==='death').packet.s,'death');

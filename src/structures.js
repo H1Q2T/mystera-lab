@@ -51,6 +51,7 @@ function useStructure(p){
  let [dx,dy]=dir[p.face],x=p.x+dx,y=p.y+dy;
  if(!inside(x,y))return false;
  let k=idOf(x,y),gate=gates.get(k);
+ if(fountain(p,k))return true;
  if(gate){
   if(gate.owner!==p.id&&gate.tribe!==p.team){log(p,'cannot open this gate.');return true}
   if(on(x,y)||fire.some(f=>f.x===x&&f.y===y)){log(p,'doorway occupied.');return true}

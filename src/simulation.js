@@ -22,7 +22,7 @@ function log(p,msg,color){let row=document.createElement('div'), t=document.crea
 function play(v){run=v;if(v)panMode(false);keys=[];if(v)editing(false);$('toggle').textContent=v?'Ⅱ Pause':'▶ Run';$('help').textContent=v?'Click a tile to walk toward it':'Click a tile to position your player'}
 function editing(v){editWalls=v;$('paint').hidden=!v;if(v){panMode(false);lockCam(false)}$('walls').classList.toggle('lit',v);$('walls').setAttribute('aria-pressed',v);$('help').textContent=v?'Choose a brush, then paint tiles':run?'Click a tile to walk toward it':'Click a tile to position your player'}
 function snapshot(){savedBag=structuredClone(bagState);savedSkins=structuredClone(skins);saved=structuredClone({ps,wall,chosen,terrain,gates,floors,stacks,groundBands,assign})}
-function restore(){play(false);$('delay').value='0';editing(false);({ps,wall,chosen,terrain,gates,floors,stacks,groundBands}=structuredClone(saved));syncMap();queue=[];fx=[];clock=0;fire=[];aim=null;hover=-1;for(let p of ps){p.protectedUntil=p.poisonUntil=p.unstuckAt=p.potionUntil=p.aloeTicks=p.aloe=0;p.recent=p.walk=p.wind=p.mute=p.slow=p.shell=0;p.next=450;p.cd.fill(0);p.anim=null;p.goal=null}
+function restore(){play(false);$('delay').value='0';editing(false);({ps,wall,chosen,terrain,gates,floors,stacks,groundBands}=structuredClone(saved));syncMap();queue=[];fx=[];clock=0;fire=[];aim=null;hover=-1;for(let p of ps){p.caraway=p.poisonTick=p.protectedUntil=p.poisonUntil=p.unstuckAt=p.potionUntil=p.aloeTicks=p.aloe=0;p.recent=p.walk=p.wind=p.mute=p.slow=p.shell=0;p.next=450;p.cd.fill(0);p.anim=null;p.goal=null}
 $('logs').replaceChildren();log(null,'Ready. Q E R T F cast the first five slots. P runs the clock.');bootSession();showScene();roster();plans();refresh();info()}
 function scenario(stock=false){
  travelStart();
@@ -45,7 +45,19 @@ if(q.team===p.team||!q.hp)return;
 if(!p.creature&&!q.creature&&(p.build?.pvp===false||p.protectedUntil>clock||q.protectedUntil>clock))return false;
 let roll=p.build&&q.build?damageRoll(p,q,raw,i):{amount:Math.max(1,Math.round(raw-q.def))};
 if(roll.miss){record('miss',q,{...roll,source:p.id,i});effect(q.x,q.y,'',0);return false}
-let n=Math.min(q.hp,Math.max(1,Math.round(roll.amount*(clock<q.shell?1-rule(q,3).power:1))));
+return applyHit(p,q,roll,i)
+}
+function applyHit(p,q,roll,i){
+ const limit=!q.creature&&!p.creature?Math.max(1,Math.floor(q.max/4)):q.max;
+ let n=Math.min(limit,q.hp,Math.max(1,Math.round(roll.amount*(clock<q.shell?1-rule(q,3).power:1))));
+ if(i===8&&battleTuning.poisonSeconds&&p.build){
+  const blade=playerData.weapon_classes[statsFor(p).weaponClass].can_poison;
+  const damage=p.creature?q.max*battleTuning.poisonPct/100:blade?battleTuning.poisonDps:0;
+  if(damage>0){
+   if(!(q.poisonUntil>clock))q.poisonTick=clock+1000;
+   q.poisonDamage=damage;q.poisonUntil=clock+battleTuning.poisonSeconds*1000;q.poisonSource=p.id
+  }
+ }
 let before=q.hp;q.hp-=n;q.aloeTicks=0;q.recent=clock+3000;
 record('damage',q,{...roll,amount:n,hp:q.hp,source:p.id,i});
 log(p,'hit '+q.name+' for '+n+' HP'+(q.shell>clock?' through Shell.':'.'));Client.hitResponse(p,q,before,roll.critical?'!'+n:n,roll.blocked);
@@ -60,8 +72,8 @@ if(!v)return fail(p,name+' is disabled.',bot);
 if(p.mute>clock&&i!==8)return fail(p,'is silenced.',bot);
 if(p.cd[i]>clock)return fail(p,name+' is cooling down.',bot);
 if(p.myst<cost)return fail(p,'needs more myst.',bot);
-let cells=area(p,i),hit=targets(cells),enemies=hit.filter(q=>q.team!==p.team),q=enemies[0];
-if([1,8].includes(i)&&!q)return fail(p,'needs an enemy directly ahead.',bot);
+let cells=area(p,i),hit=targets(cells),enemies=hit.filter(q=>q.team!==p.team),q=i===1?hit.find(t=>t!==p):enemies[0];
+if([1,8].includes(i)&&!q)return fail(p,'needs a target directly ahead.',bot);
 if([0,7].includes(i)&&!cells.length)return fail(p,'has no space ahead.',bot);
 if(p.build?.pvp===false&&[0,1,2,5,6,7].includes(i)&&enemies.some(t=>!t.creature))return fail(p,'has PvP damage off.',bot);
 p.myst-=cost;p.cd[i]=clock+cd;if(i!==8)Client.ack(p,i);record("model outcome",p,{i,cost,cd,affected:hit.map(t=>t.id)});log(p,(i===8?'used ':'cast ')+name+'.');
@@ -70,7 +82,7 @@ if(i===1){[p.x,q.x]=[q.x,p.x];[p.y,q.y]=[q.y,p.y];p.goal=q.goal=null;Client.sync
 if(i===2)enemies.forEach(t=>hurt(p,t,p.atk*power,i));
 if(i===3)p.shell=clock+r.duration;
 if(i===4)for(let t of hit){let old=t.hp,n=Math.min(t.max-t.hp,Math.round(power<=1?t.max*power:power));t.hp+=n;if(n){Client.updateBar(t,old);effect(t.x,t.y,'#98ffd0','+'+n);log(t,'recovered '+n+' HP.');record('heal',t,{amount:n})}}
-if(i===5)for(let t of enemies){t.slow=clock+r.duration;t.slowFactor=power;log(t,'was slowed.')}
+if(i===5)for(let t of enemies){t.slow=(t.slow||0)+power;log(t,'was slowed.')}
 if(i===6)p.wind=clock+Math.max(1,r.wind);
 if(i===7){for(let [x,y] of cells)fire.push({x,y,owner:p.id,end:clock+r.duration});for(let t of enemies)hurt(p,t,t.max*power,i)}
 
@@ -82,6 +94,12 @@ function plans(){$('planned').replaceChildren();for(let a of queue){let p=ps.fin
 function route(p,x,y,dist){let l=[[p.x,p.y,-1]],seen=new Set([idOf(p.x,p.y)]);for(let [a,b,f] of l){if(seen.size>5000)return -1;if(Math.abs(a-x)+Math.abs(b-y)<=dist)return f;for(let d=0;d<4;d++){let u=a+dir[d][0],v=b+dir[d][1],k=idOf(u,v);if(seen.has(k)||block(u,v,p)||on(u,v))continue;seen.add(k);l.push([u,v,f<0?d:f])}}return -1}
 function bot(p){
 let q=living().filter(b=>b.team!==p.team).sort((a,b)=>adj(p,a.x,a.y)-adj(p,b.x,b.y))[0];if(!q)return;
+if(p.creature&&p.mute>clock){
+ const escape=dir.map(([dx,dy],i)=>({i,x:p.x+dx,y:p.y+dy}))
+  .filter(t=>!block(t.x,t.y,p)&&!on(t.x,t.y)).sort((a,b)=>adj(q,b.x,b.y)-adj(q,a.x,a.y))[0];
+ if(escape)walk(p,escape.i);
+ return
+}
 let d=adj(p,q.x,q.y),x=q.x-p.x,y=q.y-p.y;p.face=Math.abs(x)>=Math.abs(y)?(x>0?1:3):(y>0?2:0);
 let trySpell=i=>ready(p,i)&&(i===8?cast(p,i,true):!pending.some(a=>a.id===p.id)&&Client.getButton(p,i)?.ready&&Client.press(i,p)),has=i=>targets(area(p,i)).includes(q);
 if(isRanged(weapon(p))){

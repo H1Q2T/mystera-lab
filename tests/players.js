@@ -75,7 +75,7 @@ b.shell=1000;hurt(a,b,500,7);assert.equal(b.hp,b.max-1);
 b.shell=0;b.creature='Creeper';hurt(a,b,9999,7);assert.equal(Client.playerPacket('quest').obj.hunting.prog,'1/5');
 [a,b]=startFight();let copy=structuredClone(exportState());importState(copy);checkArray(player().build,copy.players[0].build);
 copy.players[0].build.ranks.Defender=11;let rejected=false;try{importState(copy,true)}catch{rejected=true}assert(rejected);
-edit(player());$('baseBuild').click();submitEdit();assert.equal(player().build.level,60);assert.equal(player().atk,2);
+edit(player());$('baseBuild').click();submitEdit();assert.equal(player().build.level,60);assert.equal(player().atk,1);
 edit(player());$('maxBuild').click();submitEdit();assert.equal(player().myst,50000000);
 $('reset').click();assert.equal(player().build.traits.length,12);
 pass('repeatable rolls, shield suppression, Shell, hunting progress and editable builds');
