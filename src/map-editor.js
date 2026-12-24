@@ -98,7 +98,7 @@ for(let id of ['ox','oy','pixels','cropX','cropY'])$(id).oninput=calibrate;
 $('picture').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>64000000)throw Error();pendingPhoto=await createImageBitmap(f);calibrate()}catch{$('picstatus').textContent='Could not read the PNG. Select a smaller image.'}e.target.value=''};
 $('applyPic').onclick=()=>{let m=calibrate();if(!m)return;photo=m;visit(m.x+Math.min(8,m.w/2),m.y+Math.min(4,m.h/2));$('art').close();log(null,'Map image placed. Use Block only in Edit map to trace collision.')};
 $('removePic').onclick=()=>{photo=null;pendingPhoto=null;$('align').hidden=true;$('applyPic').disabled=true;$('picstatus').textContent='Image cleared.'};
-function exportState(){return {v:2,simulation:true,mapKind,W,H,sceneName,partial,groundBands,floors:[...floors],stacks:[...stacks],gates:[...gates],terrain:[...terrain],blocks:[...wall],skins,assign,players:ps.map(p=>{let {name,team,x,y,auto,face,pace,max,hp,myst,atk,def,lv,id}=p;return {name,team,x,y,auto,face,pace,max,hp,myst,atk,def,lv,id,order:p.order,bowRange:p.bowRange,shortRange:p.shortRange,bowVertical:p.bowVertical,shortVertical:p.shortVertical,whipRange:p.whipRange,chainRange:p.chainRange,lockOn:p.lockOn??null,trail:p.trail,bag:bagFor(p)}})}}
+function exportState(){return {v:2,simulation:true,mapKind,W,H,sceneName,partial,groundBands,floors:[...floors],stacks:[...stacks],gates:[...gates],terrain:[...terrain],blocks:[...wall],skins,assign,players:ps.map(p=>{let {name,team,x,y,auto,face,pace,max,hp,myst,atk,def,lv,id}=p;return {name,team,x,y,auto,face,pace,max,hp,myst,atk,def,lv,id,food:p.food,exp:p.exp,build:p.build,creature:p.creature,tribe:p.tribe,order:p.order,bowRange:p.bowRange,shortRange:p.shortRange,bowVertical:p.bowVertical,shortVertical:p.shortVertical,whipRange:p.whipRange,chainRange:p.chainRange,lockOn:p.lockOn??null,trail:p.trail,bag:bagFor(p)}})}}
 $('outMap').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(exportState())],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='Spell-Lab-Map.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 function importState(d,validateOnly=false,storedIndex=null,selected=null){
 function ok(t){if(!t)throw Error('Invalid map data')}
@@ -111,12 +111,16 @@ ok(Array.isArray(d.terrain)&&Array.isArray(d.blocks)&&d.terrain.length<=size&&d.
 let clean={},looks={},busy=new Set(),ids=new Set(),walls=new Set(d.blocks);
 for(let [k,v] of Object.entries(d.assign||{})){ok(num(+k,0,29)&&Array.isArray(v)&&['tile16','item16'].includes(v[0])&&num(v[1],0,32767));clean[+k]=v}
 let observed=new Map(d.terrain);ok(observed.size===d.terrain.length);let profileBags={};let fresh=d.players.map((p,i)=>{
-ok(num(p.id,1,999999)&&!ids.has(p.id)&&num(p.x,0,d.W-1)&&num(p.y,0,d.H-1)&&num(p.team,0,5)&&num(p.face,0,3)&&num(p.auto,0,1)&&typeof p.name==='string'&&p.name.length<=12&&num(p.max,1,9999)&&num(p.hp,0,p.max)&&num(p.pace,100,2000)&&num(p.atk,1,999)&&num(p.def,0,999)&&num(p.myst,0,99999)&&Array.isArray(p.lv)&&p.lv.length===9&&p.lv.every((v,j)=>num(v,0,spells[j][1])));ids.add(p.id);
+ok(num(p.id,1,999999)&&!ids.has(p.id)&&num(p.x,0,d.W-1)&&num(p.y,0,d.H-1)&&num(p.team,0,5)&&num(p.face,0,3)&&num(p.auto,0,1)&&typeof p.name==='string'&&p.name.length<=12&&num(p.max,1,9999)&&num(p.hp,0,p.max)&&num(p.pace,100,2000)&&num(p.atk,1,999)&&num(p.def,0,999)&&num(p.myst,0,99999999)&&Array.isArray(p.lv)&&p.lv.length===9&&p.lv.every((v,j)=>num(v,0,spells[j][1])));ids.add(p.id);
 let k=p.y*d.W+p.x;if(p.hp){ok(!busy.has(k)&&!walls.has(k)&&(!clipped||observed.has(k)));busy.add(k)}
 let look=d.skins?.[p.id]||{};looks[p.id]={tint:look.tint!==false};for(let k of ['body','suit','hair','coat']){let val=look[k]||'';ok(typeof val==='string'&&/^(b\d+|\d+|[hc]\d+_a|)$/.test(val));looks[p.id][k]=val}
-for(let z of ['clothColor','hairColor','eyeColor'])if(/^#[a-fA-F0-9]{6}$/.test(look[z]))looks[p.id][z]=look[z];
+for(let z of ['clothColor','hairColor','eyeColor','nameColor'])if(/^#[a-fA-F0-9]{6}$/.test(look[z]))looks[p.id][z]=look[z];
 if(p.bag){ok(Array.isArray(p.bag)&&(p.bag.length===15||p.bag.length===45||p.bag.length===75));profileBags[p.id]=p.bag.map(o=>{if(!o)return null;ok(typeof o.name==='string'&&o.name.length<80&&num(o.spr,-1023,1023)&&num(o.qty,1,9999)&&num(o.heal,0,9999));return o})}
-let q=validateOnly?{}:character(i,p.x,p.y,p.team,p.auto);for(let a of [...Object.keys(testRadii),'trail'])if(p[a]!=null){ok(a==='trail'?num(p[a],0,16777215):Number.isFinite(p[a])&&p[a]>=1&&p[a]<=16);q[a]=p[a]}
+let q=validateOnly?{}:character(i,p.x,p.y,p.team,p.auto,false);
+ if(p.build!=null){validateBuild(p.build,ok,num);q.build=structuredClone(p.build);q.level=q.build.level}
+ if(p.creature==='Creeper')q.creature=p.creature;
+ if(typeof p.tribe==='string')q.tribe=p.tribe.slice(0,40);
+ for(let a of [...Object.keys(testRadii),'trail'])if(p[a]!=null){ok(a==='trail'?num(p[a],0,16777215):Number.isFinite(p[a])&&p[a]>=1&&p[a]<=16);q[a]=p[a]}
 if(p.shortVertical==null&&p.bowVertical!=null)q.shortVertical=p.bowVertical;
 if(p.shortRange==null&&p.bowRange!=null)q.shortRange=p.bowRange;
 if(p.chainRange==null&&p.whipRange!=null)q.chainRange=p.whipRange;

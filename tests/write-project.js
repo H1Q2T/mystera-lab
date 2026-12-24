@@ -28,7 +28,7 @@ assert.equal(activeProfile['5-3'],undefined);
 level(5,4);assert.equal(Number($('cficon').value),900);
 level(4,5);$('cffx').value='0';await $('applyRule').onclick();
 level(8,1);$('cficon').value=620;await $('applyRule').onclick();
-assert.equal(rule(player(),8).cd,1100);
+assert.equal(rule(player(),8).cd,1000);
 $('cfcd').value=900;await $('applyRule').onclick();
 assert.equal(rule(player(),8).cd,900);
 $('cfcd').value=750;await $('applyRule').onclick();

@@ -21,7 +21,7 @@ assert(traces.some(a=>a.slot===6&&a.i===5)&&traces.some(a=>a.slot===7&&a.i===7))
 pass('Seventh and eighth slot casts and cooldowns from an edited player');
 $('reset').click();readySpells();assert.equal(fire.length,0);assert.equal(clock,0);
 pass('Reset restores edited setup with resources and no cooldowns');
-pick(3);assert.equal(player().lv[7],0);pick(8);readySpells();reboot();readySpells();assert.equal($('preset').selectedIndex,8);
+pick(3);assert.equal(player().lv[7],3);pick(8);readySpells();reboot();readySpells();assert.equal($('preset').selectedIndex,8);
 pass('Per-scenario isolation, switch back and browser storage reload');
 let o=player();
 changeView(true);changeView(false);assert.equal(player(),o);
@@ -73,7 +73,7 @@ switchWeapon(793);reboot();assert.equal(weapon(player()),793);assert.equal(playe
 pass('Explicit weapon selection persists with learned tiers');
 let old=exportState();old.sceneName='Testing edited map';importState(old);edit(player());$('name').value='Cat';submit();reboot();assert.equal(player().name,'Cat');assert.equal(sceneName,'Testing edited map');assert.equal(activePreset,7);
 pass('Reload last edited custom map and player');
-pick(8);assert.equal(player().name,'Test');window.confirm=()=>true;$('stock').click();assert.equal(player().name,'Vale');assert.equal(player().lv[7],0);assert(!db.has(rosterPrefix+8));
+pick(8);assert.equal(player().name,'Test');window.confirm=()=>true;$('stock').click();assert.equal(player().name,'Vale');assert.equal(player().lv[7],3);assert(!db.has(rosterPrefix+8));
 pass('Restoring scenario defaults does not change other saved rosters');
 pick(15);window.localStorage.setItem=()=>{throw Error('Storage disabled')};
 edit(player());$('lv7').value='2';submit();assert($('saveState').textContent.includes('tab'));pick(3);pick(15);assert.equal(player().lv[7],2);

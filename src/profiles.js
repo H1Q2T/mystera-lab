@@ -75,15 +75,18 @@ function saveRoster(kind,p,before){
  }else if(kind==='skin')savedSkins[id]=structuredClone(skins[id]);
  else if(kind==='bag'){
   savedBag[id]=structuredClone(bagFor(p));
-  if(idx>=0)saved.ps[idx].pace=p.pace
+  if(idx>=0){
+   let q=saved.ps[idx];q.pace=p.pace;
+   if(p.build){q.build??=structuredClone(p.build);q.build.gear=structuredClone(p.build.gear);q.build.offsets.pace=p.build.offsets.pace??0;recalc(q)}
+  }
  }else if(idx<0){
   saved.ps.push(structuredClone(p));savedSkins[id]=structuredClone(skins[id]);savedBag[id]=structuredClone(bagFor(p))
  }else{
   let q=saved.ps[idx];
-  for(let k of ['name','team','pace','face','hp','max','atk','def','auto','myst','order','lv','trail',...Object.keys(testRadii)]){
+  for(let k of ['name','team','pace','face','hp','max','atk','def','auto','myst','order','lv','trail','build','level','creature','tribe',...Object.keys(testRadii)]){
    if(!before||JSON.stringify(before[k])!==JSON.stringify(p[k]))q[k]=structuredClone(p[k])
   }
-  q.hp=Math.min(q.hp,q.max)
+  if(p.build)savedBag[id]=structuredClone(bagFor(p));q.hp=Math.min(q.hp,q.max)
  }
  saved.chosen=chosen;
  // A spawn that is free now can be occupied in the reset snapshot.

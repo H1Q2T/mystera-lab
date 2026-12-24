@@ -72,23 +72,21 @@ header{height:68px}header button{font-size:13px}.expertheader{display:flex;gap:6
 .game #headBar,.game #ready,.game #app aside,.game footer,.game .deck,.game #app>section>.panel:first-child>*:not(#arena){display:none}
 .game #screenBar{display:flex;align-items:center;gap:9px;padding:9px 16px;flex:none;min-height:54px;background:#12191a;border-bottom:1px solid #2d3838;font-size:13px}
 #gameName{color:var(--gold);font:17px Georgia,serif;letter-spacing:.2px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;min-width:0;margin-left:10px}
-#screenBar>button,#clip{border-radius:6px;min-height:34px;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:7px}
-#clip{color:#b4edcf;background:#1f3934;border:1px solid #38645a;text-decoration:none}
-#clip:hover{background:#2d4d47}
+#screenBar>button{border-radius:6px;min-height:34px;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:7px}
+
+
 #screenBar>button:has(svg){padding-inline:8px}
 #screenBar svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.75}
-#screenBar #capture{background:#382222;border-color:#784b45;color:#ffe0db}
-#screenBar #capture:hover{background:#542d2a}
-#capture i{width:9px;height:9px;border-radius:50%;background:#ff7268}
-#capture.on i{border-radius:1px;background:white}
-#screenBar #capture.on{background:#9e3b32;border-color:#d36056;color:white}
-#movieStatus{color:#bbbfb9;line-height:1.25;font-variant-numeric:tabular-nums;font-size:12px}
+
+
+
+
+
+
 #playGame{min-width:65px}
 .game #app{display:flex;flex:1;align-items:center;justify-content:center;min-height:0}
 .game #app>section,.game #app>section>.panel:first-child{width:100%;height:100%;display:flex;justify-content:center;align-items:center;border:0;box-shadow:none;background:none;border-radius:0}
 .game #arena{max-width:none!important;flex:none;margin:0;cursor:default;touch-action:none}
-.game.cinema #screenBar{position:absolute;left:0;right:0;top:0;z-index:5;transform:translateY(calc(-100% + 5px));opacity:0;transition:opacity .15s,transform .15s}
-.game.cinema #screenBar:hover,.game.cinema #screenBar:focus-within,.game.cinema.peek #screenBar{transform:none;opacity:1}
 #world{width:min(840px,96vw);padding:21px 23px;max-height:95vh}
 #world .title{padding:0;margin-bottom:15px}
 #world .title h2{margin:0;font-size:25px}
@@ -120,9 +118,9 @@ header{height:68px}header button{font-size:13px}.expertheader{display:flex;gap:6
 #world #saveName{flex:1;min-width:110px}
 #newRegion{margin-top:8px}
 @media(max-width:1020px){#headBar .subtitle{display:none}}
-@media(max-width:805px){#headBar .tag,#fitGame{display:none!important}#headBar{gap:6px}#gameName{margin:0;font-size:15px}.game #screenBar{gap:6px;padding:7px;min-height:46px}#movieStatus{font-size:11px;max-width:95px}.modes span,.modes button{padding-inline:10px}}
-@media(max-width:650px){.worldGrid{display:flex;flex-direction:column;gap:12px}#world{padding:15px}#areas{max-height:23vh}#planBox{max-height:120px;display:grid;place-items:center}#zonePreview{width:auto;max-height:119px;max-width:100%}#gameName{display:none}#screenBar>button,#clip{min-height:30px;padding:5px 7px;font-size:12px}#playGame{min-width:46px}#screenBar #still,#screenBar .modes span{display:none}#headBar h1{font-size:21px}#headBar .modes{order:-1}#headBar svg{display:none}#headBar .grow{display:none}#headBar h1{margin-left:auto}#headBar>button{padding:5px 7px;font-size:12px}}
-@media(max-width:460px){#movieStatus{position:absolute;left:10px;bottom:5px;max-width:none;color:#eee;background:#0c1212cf;padding:2px 6px;border-radius:4px}#headBar h1{margin-right:15%}#world .mapActions button{font-size:12px}}
+@media(max-width:805px){#headBar .tag,#fitGame{display:none!important}#headBar{gap:6px}#gameName{margin:0;font-size:15px}.game #screenBar{gap:6px;padding:7px;min-height:46px}.modes span,.modes button{padding-inline:10px}}
+@media(max-width:650px){.worldGrid{display:flex;flex-direction:column;gap:12px}#world{padding:15px}#areas{max-height:23vh}#planBox{max-height:120px;display:grid;place-items:center}#zonePreview{width:auto;max-height:119px;max-width:100%}#gameName{display:none}#screenBar>button{min-height:30px;padding:5px 7px;font-size:12px}#playGame{min-width:46px}#headBar h1{font-size:21px}#headBar .modes{order:-1}#headBar svg{display:none}#headBar .grow{display:none}#headBar h1{margin-left:auto}#headBar>button{padding:5px 7px;font-size:12px}}
+@media(max-width:460px){#headBar h1{margin-right:15%}#world .mapActions button{font-size:12px}}
 #masthead,#afterGame{display:none}
 #shell.game:not(.cinema){height:auto;min-height:100vh;overflow:auto;background:radial-gradient(ellipse at 50% 0,#223548 0,#121d2b 45%,#0d141f 94%)}
 .game:not(.cinema) main{display:block;width:min(1170px,96%);padding:0 15px 24px;height:auto;margin:auto}
@@ -144,20 +142,20 @@ header{height:68px}header button{font-size:13px}.expertheader{display:flex;gap:6
 #returnTip{color:#a6bbcc;font-size:13px;margin:12px auto 28px}
 #colophon{border-top:1px solid #344452;padding:16px 0 0;color:#94a3b2;font:12px Arial,sans-serif}
 #pageCopy{white-space:pre-line;line-height:1.65}
-#labClip{color:var(--mint);font-size:13px}
+
 #overview{max-height:62vh;width:auto;max-width:100%;margin:auto}
 @media(min-width:992px) and (max-width:1199px){.game:not(.cinema) main{width:970px}}
 @media(min-width:768px) and (max-width:991px){.game:not(.cinema) main{width:750px;padding:0 5px}#screenBar h2{font-size:19px}}
 @media(max-width:980px){#site-navigation button{font-size:13px;padding:8px 13px}.game:not(.cinema) #gameName{display:none}.game:not(.cinema) #screenBar{flex-wrap:wrap;gap:6px}.game:not(.cinema) #screenBar h2{flex-basis:100%}}
-@media(max-width:767px){.game:not(.cinema) main{width:100%;padding:0 5px 14px}#site-navigation button{font-size:12px;padding:6px 9px}#screenBar h2{font-size:21px}.game:not(.cinema) #movieStatus{position:static;background:none}.game #afterGame #toFull{font-size:16px;margin-top:16px}#returnTip{font-size:12px}}
-@media(max-width:480px){.game:not(.cinema) #screenBar h2{flex-basis:auto;font-size:17px}.game:not(.cinema) #movieStatus{margin-left:auto;max-width:110px}.game:not(.cinema) #screenBar .modes{clear:left}.game:not(.cinema) #screenBar .grow{display:none}.game:not(.cinema) #screenBar{justify-content:center}.game:not(.cinema) #screenBar h2{width:100%;text-align:center}}
+@media(max-width:767px){.game:not(.cinema) main{width:100%;padding:0 5px 14px}#site-navigation button{font-size:12px;padding:6px 9px}#screenBar h2{font-size:21px}.game #afterGame #toFull{font-size:16px;margin-top:16px}#returnTip{font-size:12px}}
+@media(max-width:480px){.game:not(.cinema) #screenBar h2{flex-basis:auto;font-size:17px}.game:not(.cinema) #screenBar .modes{clear:left}.game:not(.cinema) #screenBar .grow{display:none}.game:not(.cinema) #screenBar{justify-content:center}.game:not(.cinema) #screenBar h2{width:100%;text-align:center}}
 /* Desktop proportions of the supplied Play page. */
 #shell.game:not(.cinema){background:#252d32 var(--backdrop,url('data:image/webp;base64,@@assets/backdrop.webp@@')) center top/100% auto no-repeat}
 #siteLogo{display:block;width:450px;max-width:100%;height:auto;margin:auto}
 #screenBar h2{letter-spacing:-.7px;white-space:nowrap}
 .game:not(.cinema) #screenBar h2{flex-shrink:0}
-.game:not(.cinema) #movieStatus{white-space:nowrap}
-@media(min-width:992px) and (max-width:1199px){.game:not(.cinema) #screenBar h2{font-size:21px}.game:not(.cinema) #screenBar{gap:6px;flex-wrap:wrap}.game:not(.cinema) #screenBar:has(#clip:not([hidden])) #movieStatus{display:none}}
+
+@media(min-width:992px) and (max-width:1199px){.game:not(.cinema) #screenBar h2{font-size:21px}.game:not(.cinema) #screenBar{gap:6px;flex-wrap:wrap}}
 .game:not(.cinema) main{width:min(1170px,100%);padding:0 0 20px}
 .game:not(.cinema) #site-header{padding:0 0 8px}
 #site-navigation{background:#19292e;border:0;border-bottom:2px solid #010303;box-shadow:0 8px 6px -6px #010303;gap:clamp(10px,4vw,62px)}
@@ -175,41 +173,18 @@ header{height:68px}header button{font-size:13px}.expertheader{display:flex;gap:6
 #afterGame #toFull{color:#0fa5d9}
 #afterGame #toFull:hover{color:#5dceef}
 #colophon{padding:14px 0;font:14px/21px 'Open Sans',Arial,sans-serif;color:#d4d9e1}
-#reviewVideo{width:min(782px,96vw);padding:18px}
-#reviewVideo .title{padding:0 0 12px}
-#reviewVideo h2{margin-bottom:0}
-#reviewVideo video{display:block;width:100%;max-height:68vh;image-rendering:pixelated;background:black}
-#reviewVideo .row{margin-top:12px;flex-wrap:wrap}
-#clipBackup{color:var(--mint)}
-#screenBar #reviewClip{color:#afeacb;padding-inline:9px}
+
+
+
+
+
+
+
 #activeMapName{font-weight:600;color:var(--gold)}
 @media(max-width:1199px){.game:not(.cinema) main{width:min(970px,99%)}.game:not(.cinema) #gameName{display:none}#site-navigation{gap:3vw}}
 @media(max-width:991px){.game:not(.cinema) main{width:min(782px,99%)}.game:not(.cinema) #screenBar{flex-wrap:wrap}.game:not(.cinema) #screenBar h2{flex-basis:100%}#site-navigation{gap:1.75vw}#site-navigation button,#site-navigation #pagePlay{padding-inline:7px;font-size:13px}}
-@media(max-width:767px){.game:not(.cinema) main{width:100%}.game:not(.cinema) #app,.game:not(.cinema) #screenBar{padding:6px}.game:not(.cinema) #masthead{margin-bottom:8px}.game:not(.cinema) #screenBar h2{font-size:18px}.game:not(.cinema) #screenBar{justify-content:center}#site-navigation{gap:0}#site-navigation button,#site-navigation #pagePlay{padding-inline:8px;font-size:11px;line-height:30px}.game:not(.cinema) .grow{display:none}#afterGame #toFull{margin-top:10px;font-size:16px}#screenBar{flex-wrap:wrap}.game:not(.cinema) #movieStatus{position:static}}
-@media(max-width:545px){#screenBar #reviewClip{padding:4px}#screenBar .modes{padding:1px}#screenBar .modes button{padding-inline:8px}}
-#playHeading,#cinemaInfo{display:none}
-#shell.game:not(.cinema) #playHeading{
- display:flex;align-items:center;justify-content:space-between;gap:12px;
- min-height:71px;background:#162020;padding:14px 21px 18px;border-bottom:1px solid #0002;box-shadow:0 -1px 2px #eef5;
-}
-#playHeading h2{color:#0fa5d9;text-transform:uppercase;font:24px/1.1 'Marcellus',Georgia,serif;letter-spacing:-.7px;margin:0}
-#simulationMenu{color:#abc6bd;font:13px Arial;padding:5px 0}
-#shell.game:not(.cinema) #screenBar{position:absolute;z-index:6;top:219px;right:max(21px,calc((100% - 1128px)/2));width:auto;max-width:calc(100% - 42px);border:1px solid #3e5253;padding:10px 12px;box-shadow:0 6px 14px #0007;border-radius:6px;flex-wrap:wrap;min-height:0}
-#shell.game:not(.cinema):not(.panelOpen) #screenBar{display:none}
-#shell.game.cinema #cinemaInfo{display:flex;flex:none;justify-content:center;align-items:center;text-align:center;min-height:22px;font:12px/1.3 Arial,sans-serif;letter-spacing:.25px;background:#111b1c;color:#cee4d9}
-#shell.game.cinema #app{flex:1;min-width:0;min-height:0}
-#shell.game.cinema #screenBar{position:fixed;top:0}
-.game #movieStatus{color:#dbe8e0}
-#simulationMenu.active{color:#ffb5a2}
-#playHeading .recBadge{font:12px monospace;color:#ff958a}
-#shell.game:not(.cinema) main{position:relative}
-#shell.game:not(.cinema) #screenBar{top:var(--barY,219px)}
-@media(max-width:767px){
- #shell.game:not(.cinema) #playHeading{min-height:50px;padding:8px 7px;gap:4px}
- #playHeading h2{font-size:clamp(14px,4vw,20px)}
- #simulationMenu{font-size:12px;gap:7px;min-height:29px;padding:4px 8px}
- #shell.game:not(.cinema) #screenBar{right:7px;max-width:calc(100% - 14px)}
-}
+@media(max-width:767px){.game:not(.cinema) main{width:100%}.game:not(.cinema) #app,.game:not(.cinema) #screenBar{padding:6px}.game:not(.cinema) #masthead{margin-bottom:8px}.game:not(.cinema) #screenBar h2{font-size:18px}.game:not(.cinema) #screenBar{justify-content:center}#site-navigation{gap:0}#site-navigation button,#site-navigation #pagePlay{padding-inline:8px;font-size:11px;line-height:30px}.game:not(.cinema) .grow{display:none}#afterGame #toFull{margin-top:10px;font-size:16px}#screenBar{flex-wrap:wrap}}
+@media(max-width:545px){#screenBar .modes{padding:1px}#screenBar .modes button{padding-inline:8px}}
 @media(min-width:1200px){
  #site-navigation{gap:clamp(45px,4.4vw,62px)}
  #site-navigation button,#site-navigation #pagePlay{font-family:Marcellus,Arial,sans-serif;font-size:13.6px}
@@ -267,15 +242,15 @@ header{height:68px}header button{font-size:13px}.expertheader{display:flex;gap:6
 #colophon a{color:#0fa5d9;text-decoration:none}
 #colophon a:hover{color:#5dceef;text-decoration:underline}
 #shell.game:not(.cinema) #afterGame{padding-bottom:30px}
-#framing{min-height:34px;background:#1a2829;color:#bfd6d2;font-size:13px;border:1px solid #3e5253}
-#screenBar #movieStatus{position:static;background:none;min-width:0}
-#reviewVideo.pageReview{width:min(1300px,96vw)}
-#reviewVideo.pageReview video{height:auto;max-height:72vh;object-fit:contain;image-rendering:auto}
+
+
+
+
 @media(max-width:767px){
  #shell.game:not(.cinema) #colophon{gap:4px;padding:14px 6px;font-size:12px}
  #shell.game:not(.cinema) #colophon span:first-child{width:100%}
  #colophon span:nth-child(2){display:none}
- #shell.game:not(.cinema) #playHeading{min-height:56px}
+
  #shell.game:not(.cinema) #screenBar{gap:5px}
 }
 
@@ -293,3 +268,13 @@ header{height:68px}header button{font-size:13px}.expertheader{display:flex;gap:6
 #mapFileName{margin-top:5px}
 #folderState:empty{display:none}
 #world .mapActions{align-items:center}
+
+#talkInput,#lookColor{position:fixed;left:1px;bottom:1px;width:1px;height:1px;opacity:0;pointer-events:none;padding:0;border:0;font:16px Verdana}
+#editor #buildPanel{padding:10px 12px;border:1px solid #446259;border-radius:8px}
+#editor #buildPanel>summary{color:#86e9c2;font-weight:600}
+#editor #buildPanel .checks{display:flex;align-items:center;gap:6px;margin:6px 0}
+#buildForm summary{border-top:1px solid #344447;padding:8px 0}
+#buildForm .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#shell.game #screenBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:static;transform:none;opacity:1;padding:8px 12px;min-height:48px;box-shadow:none;background:#162020;border-bottom:1px solid #354646;flex:none}
+.game #screenBar #gameName{color:#d8e6e3;font-size:15px;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36%}
+@media(max-width:620px){#shell.game #screenBar{padding:5px;gap:5px}#shell.game #gameName{display:none}}

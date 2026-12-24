@@ -328,16 +328,17 @@ function key(k,down){
  if(!down)return;
  if(k==='tab')keyTab.press();
  if(/^[1-9]$/.test(k))nums[+k-1].press();
- if('qertf'.includes(k)&&k.length===1){let i=order(player())['qertf'.indexOf(k)];if(i!==undefined)act(i)}
+ if('qertf'.includes(k)&&k.length===1){let i=order(player()).slice(0,activeSlots(player()))['qertf'.indexOf(k)];if(i!==undefined)act(i)}
 }
 function blur(){padDir=-1;keysHeld.clear();keyCtrl.isDown=keyShift.isDown=keySpace.isDown=false}
 function state(){let e=myself;return {x:e.x,y:e.y,from:[e.fromx,e.fromy],dir:e.dir,sprite:[e.spr.x,e.spr.y],frame:e.frame,foot:e.foot,traveled:e.traveled,pace:e.cur_speed,action:!!action,latched:!!space_toggle,lockOn:player().lockOn??null,buttons:jv.ability.map(b=>[b.ready,b.cdcover.scale.y])}}
-function clearWorld(){loose=[];reset()}
+function clearWorld(){loose=[];chatLines=[];conversations.clear();chatScroll=0;reset()}
+function chatWheel(x,y,delta){if(!panel&&historyVisible()&&hit(x,y,chatBounds())){scrollChat(-delta);return true}return false}
 function edge(g,x,y){let e=get_edge(x,y);if(e&&e!==edges[0][1])drawTexture(g,e,x*32,y*32,32,32)}
 function tileAt(g,type,i,x,y){let tx=(type==='item16'?items:tiles)[i%16]?.[Math.floor(i/16)];if(tx)drawTexture(g,tx,x,y,32,32)}
 function aimAt(x,y){for(let e of actors.values()){let s=e.spr;if(x>=s.x&&x<s.x+s.width&&y>=s.y&&y<s.y+s.height&&ps.find(q=>q.id===e.id)?.hp)return e.id}}
 function hoverAt(x,y){let id=aimAt(x,y);if(mainTarget!==id){actors.get(mainTarget)?.spr.mouseout?.();actors.get(id)?.spr.mouseover?.();mainTarget=id}}
-return {hudShortcut,takeStatus,observedDrop,observedHUD,attackVisual,impact,mystCue,notice,fxState,pageBag,edge,position,assets,reset,clearWorld,icon,mark,getButton,advance,frameTick,press,ack,cameraPos,sync,move,key,blur,world,drawHud,hudDown,hudUp,hudAlt,hudHover,hudDrag,hoverAt,aimAt,setActor,updateBar,refreshBag,state,fxCast,fxText,tileAt,actionPressed:()=>pressed===ph_action,bag:()=>bagOpen,held:()=>keysHeld.size>0,actor:id=>actors.get(id)}
+return {openPanel,playerPacket,chatCommand,chatWheel,panelName:()=>panel?.name,typing:()=>chatMode,focusChat,cancelChat,dismissPanel,hudShortcut,takeStatus,observedDrop,observedHUD,attackVisual,impact,mystCue,notice,fxState,pageBag,edge,position,assets,reset,clearWorld,icon,mark,getButton,advance,frameTick,press,ack,cameraPos,sync,move,key,blur,world,drawHud,hudDown,hudUp,hudAlt,hudHover,hudDrag,hoverAt,aimAt,setActor,updateBar,refreshBag,state,fxCast,fxText,tileAt,actionPressed:()=>pressed===ph_action,bag:()=>bagOpen,held:()=>keysHeld.size>0,actor:id=>actors.get(id)}
 })();
 
 let passThrough=null,pending=[],traces=[],simFrame=0,frameStart=0,lastPaint=0,lastTerrain=0,flipTile=false,bagState={},savedBag={},savedSkins={},activeProfile={},testing=false;

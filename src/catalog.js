@@ -61,6 +61,18 @@ function kitFor(p,i){
 }
 function loadKit(){
  let p=player(),i=+$('kitChoice').value;kitFor(p,i);
+ if(p.build){
+  // Supplied inventory fixtures replace both equipment and step time exactly.
+  const g=p.build.gear;
+  for(let k of qualitySlots)g[k]=newPiece('',false);
+  for(const item of bagFor(p)){
+   if(!item?.equip)continue;
+   const m=gearBySprite.get(item.spr);if(!m)continue;
+   const slot=m.slot==='accessory'?g.left.name?'right':'left':m.slot;
+   g[slot]=newPiece(m.name,false)
+  }
+  p.build.offsets.pace=p.pace-derived(p.build).pace;recalc(p)
+ }
  Client.pageBag(0);Client.actor(p.id).cur_speed=p.pace;saveRoster('bag',p);
  $('catalog').close();refresh();log(p,'loaded '+['the login inventory','the post-shot inventory','test supplies'][i]+' with a '+p.pace+' ms step.');record('inventory setup',p,{preset:i,weapon:weapon(p),pace:p.pace})
 }

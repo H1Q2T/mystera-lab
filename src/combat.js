@@ -16,6 +16,7 @@ function setWeapon(p,s,preferred=-1){
  if(s&&i<0){i=bag.indexOf(null);if(i<0){info('Free a bag slot to add another weapon.');return false}bag[i]=freshItem(s)}
  for(let o of bag)if(o&&isWeapon(o.spr))o.equip=false;
  if(s)bag[i].equip=true;
+ if(p.build)updatePiece(p,"weapon",gearBySprite.get(s)?.name||"");
  return true
 }
 function switchWeapon(s){let p=player();if(setWeapon(p,s)){record('loadout',p,{sprite:s});log(p,s?'equipped '+recipeByID.get(s).n+'.':'is unarmed.');Client.refreshBag();saveRoster('bag',p)}else log(p,'has no space for that weapon.');refresh()}
@@ -60,7 +61,12 @@ function rangedIssue(p,q){
 function attackCells(p){
  if(!isRanged(weapon(p))){
   let [dx,dy]=dir[p.face],x=p.x+dx,y=p.y+dy;
-  return block(x,y,p)?[]:[[x,y]]
+  const type=p.build?statsFor(p).weaponClass:'';
+  let cells=[[x,y]];
+  if(type==='Sword')cells.push([p.x+dy,p.y-dx],[p.x-dy,p.y+dx]);
+  if(type==='Spear'||type==='Hammer')cells.push([x+dx,y+dy]);
+  if(type==='Hammer')cells.push([x+dy,y-dx],[x-dy,y+dx]);
+  return cells.filter(([a,b])=>clearRay(p,a,b))
  }
  let cells=[],r=reachFor(p),cap=verticalReach(p),n=Math.floor(r),m=Math.floor(Math.min(cap,r));
  for(let dx=-n;dx<=n;dx++)for(let dy=-m;dy<=m;dy++){
@@ -97,7 +103,15 @@ function tryAttack(p,quiet=false){
  Client.attackVisual(p,mode,id,to,p.trail||0);
  record('attack',p,{weapon:id,template:mode,target:q?.id??null,to,distance:q?separation(p,q):null,model:true});
  log(p,(isBow(id)?'fired an arrow':isWhip(id)?'used the whip':id?'swung '+recipeByID.get(id).n:'swung unarmed')+(q?' at '+q.name:' into empty space')+'.');
- if(q){hurt(p,q,p.atk*r.power);Client.impact(q.x,q.y,!q.hp)}
+ let victims=isRanged(id)?[q]:targets(attackCells(p)).filter(t=>t.team!==p.team);
+ for(let t of victims)if(hurt(p,t,p.atk*r.power)){
+  Client.impact(t.x,t.y,!t.hp);
+  if(!id&&t.hp&&p.build&&statsFor(p).skills.Unarmed>=10&&battleRoll()<.1){
+   let [dx,dy]=dir[p.face],x=t.x+dx,y=t.y+dy;
+   if(!block(x,y,t)&&!on(x,y)){t.x=x;t.y=y}else{[t.x,p.x]=[p.x,t.x];[t.y,p.y]=[p.y,t.y];Client.sync(p)}
+   Client.sync(t)
+  }
+ }
  return true
 }
 function gearRefresh(){
@@ -105,7 +119,7 @@ function gearRefresh(){
  let count=bagFor(p).reduce((a,o)=>a+(o?.spr===701?o.qty:0),0);
  if(+$('gear').value!==s)$('gear').value=s;
  let g=$('gearIcon').getContext('2d');g.clearRect(0,0,32,32);g.imageSmoothingEnabled=false;Client.tileAt(g,'item16',s||791,0,0);
- let desc=ranged?(isBow(s)?count+' arrows · ':'')+'Radius '+r+(isBow(s)&&verticalReach(p)<r?' · vertical cap '+verticalReach(p):'')+' · '+rule(p,8).cd+' ms':(s?'':'Swing estimated · ')+'1 tile ahead';
+ let desc=ranged?(isBow(s)?count+' arrows · ':'')+'Radius '+r+(isBow(s)&&verticalReach(p)<r?' · vertical cap '+verticalReach(p):'')+' · '+rule(p,8).cd+' ms':(p.build?statsFor(p).weaponClass+' · '+rule(p,8).cd+' ms · '+p.atk+' ATK / '+p.def+' DEF':(s?'':'Swing estimated · ')+'1 tile ahead');
  if($('gearHint').textContent!==desc)$('gearHint').textContent=desc;
  $('targetLine').hidden=!ranged;
  if(!ranged)return;
@@ -139,9 +153,9 @@ function drawReach(g,p){
 function frostReach(tier){return tier>0?tier+1:0}
 function defaults(i,v){
  let ranks=[
- [[10,6,2],[5,10,15],[6,6,6],[.5,1,1.5]],
+ [[10,6,3],[5,10,15],[6,6,6],[.5,1,1.5]],
  [[60,30,10],[10,20,50],[1,1,1],[1.5,2,3]],
- [[5,4,5],[5,50,200],[2,3,4],[1.5,2,3]],
+ [[5,4,3],[5,50,200],[2,3,4],[1.5,2,3]],
  [[120,108,90,80,60],[20,60,100,200,400],[0,0,0,0,0],[1,1,1,1,1]],
  [[60,60,60,60,60],[10,50,100,250,500],[3,6,7,8,8],[.15,.25,.35,.45,.55]],
  [[30,25,20,15,10],[5,10,50,100,150],null,[2,2,2,2,2]],
@@ -149,7 +163,10 @@ function defaults(i,v){
  [[45,30,15],[25,100,300],[2,2,2],[.13,.16,.19]],
  [[.75],[0],[1],[1]]
  ][i],j=v-1;
- return {cd:1000*ranks[0][j],cost:ranks[1][j],reach:i===5?frostReach(v):ranks[2][j],power:ranks[3][j],duration:[0,0,0,2000+1000*v,0,1000+500*v,[6000,8000,10000,6000][j],5000,0][i],wind:i===6?500:0,icon:icons[i],fx:fxSprites[i],frames:[60,20,20,180,96,90,30,350,36][i]}
+ const t=abilityData[i]?.[j];
+ // The supplied login reported these two max-tier timers directly.
+ const observed=v===3?(i===0?2:i===2?5:null):null;
+ return {cd:1000*(observed??t?.cooldown_s??ranks[0][j]),cost:t?.myst_cost??ranks[1][j],reach:t?.forward_tiles??t?.range_tiles??ranks[2][j],power:t?.damage_multiplier??(t?.heal_max_hp_pct?t.heal_max_hp_pct/100:ranks[3][j]),duration:t?.duration_s?t.duration_s*1000:[0,0,0,2000+1000*v,0,1000+500*v,[6000,8000,10000,6000][j],5000,0][i],wind:i===6?500:0,icon:icons[i],fx:fxSprites[i],frames:[60,20,20,180,96,90,30,350,36][i]}
 }
 function area(p,i){
  let [a,b]=dir[p.face],v=p.lv[i],arr=[];if(!v)return arr;
@@ -179,7 +196,7 @@ function area(p,i){
  }else if(i!==7){
   let r=i===3?0:range;
   for(let x=p.x-r;x<=p.x+r;x++)for(let y=p.y-r;y<=p.y+r;y++)
-   if(withinRadius(x-p.x,y-p.y,r)&&((i===4||i===6)?inside(x,y)&&!missing(idOf(x,y)):line(p,x,y)))arr.push([x,y])
+   if(((i===2&&p.build)||withinRadius(x-p.x,y-p.y,r))&&((i===4||i===6)?inside(x,y)&&!missing(idOf(x,y)):line(p,x,y)))arr.push([x,y])
  }
  return arr
 }
@@ -197,6 +214,7 @@ function rule(p,i){
  let v=p.lv[i]||1,custom=activeProfile[i+'-'+v],r=custom||defaults(i,v);
  if(i===5)return {...r,reach:frostReach(v)};
  // An icon-only edit must leave the equipped weapon's attack interval intact.
+ if(i===8&&p.build&&(!custom||r.weaponTiming))return {...r,cd:statsFor(p).interval};
  if(i===8&&(!custom||r.weaponTiming)&&swingTime[weapon(p)])return {...r,cd:swingTime[weapon(p)]};
  return r
 }
@@ -227,7 +245,7 @@ function showPending(){
  $('pending').append(d)}
 }
 function bootSession(){
- groundCache={};endTrial();
+ rollState=12345;groundCache={};endTrial();
  pending=[];traces=[];simFrame=0;lastTerrain=0;flipTile=false;frameStart=0;bagState=structuredClone(savedBag);skins=structuredClone(savedSkins);showPending();Client.clearWorld();record('reset',player());spellCards()
 }
 function spellCards(){
@@ -243,7 +261,7 @@ function tick(){
  advancing=true;simFrame++;let hz=Number($('hz').value)||60;
  frameStart+=1000/hz;clock=Math.round(frameStart);Client.advance(clock);if(armed)trialFire();
  if(clock-lastTerrain>500){flipTile=!flipTile;lastTerrain=clock}
- fire=fire.filter(f=>f.end>clock);
+ fire=fire.filter(f=>f.end>clock);for(let p of living())tickPlayer(p);
  for(let a of [...pending])if(a.ackAt!==null&&clock>=a.ackAt)settle(a,'model');
  for(let p of living())if(!strict()&&p.wind&&p.wind<=clock){
  p.wind=0;let a=area(p,6),r=rule(p,6);Client.fxCast(p,6,r,{...p},a,'resolve');

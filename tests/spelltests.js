@@ -61,10 +61,10 @@ for(let id of [482,507,793,794]){
   assert.equal(!rangedIssue(p,q),yes);assert.equal(cells.has(idOf(q.x,q.y)),yes)
  }
 }
-assert(!area(p,2).some(([x,y])=>x===24&&y===24));assert(area(p,2).some(([x,y])=>x===24&&y===20));
-pass('1440 target offsets and radial Whirlwind');
+assert(area(p,2).some(([x,y])=>x===24&&y===24));assert(!area(p,2).some(([x,y])=>x===25&&y===24));assert(area(p,2).some(([x,y])=>x===24&&y===20));
+pass('1440 target offsets and 9 × 9 Whirlwind');
 [p,q]=start(3);p.lv[5]=3;p.lv[7]=3;Client.reset();$('frames').checked=true;cast(p,7);tick();assert.equal(fire.length,8);assert.equal(traces.at(-1).walls.length,8);assert.equal(traces.at(-1).combat[0].remaining.length,9);assert.equal(state('slow_blaze').length,8);
 pass('free play, attack labels and frame observations');
-[p,q]=start(8);changeView(true);output('play');let raw=canvas.toBuffer('image/png'),marked=composeCapture().toBuffer('image/png');assert(!raw.equals(marked));assert(canvas.toBuffer('image/png').equals(raw));fs.writeFileSync('test-output/marked.png',marked);changeView(false);assert(!gameView);
-pass('separate gameplay and labeled export surfaces');
+[p,q]=start(8);changeView(true);output('play');assert(gameView);assert.equal(player().id,p.id);assert.equal(typeof composeCapture,'undefined');changeView(false);assert(!gameView);
+pass('shared gameplay between views, recorder removed');
 console.log('DONE spells')

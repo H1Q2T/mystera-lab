@@ -15,9 +15,9 @@ function build(root=__dirname,token=null){
   });
  const startup=fs.existsSync(path.join(root,'maps/STARTUP'))?read('maps/STARTUP').trim():'';
  if(startup&&!shelf.some(([file])=>file===startup))throw Error('Missing startup map '+startup+'. Restore it or clear maps/STARTUP.');
- const values={calibration:safe(readSprites(root)),gale:seed('galebrook'),cross:seed('crossroads'),shelf:'JSON.parse('+safe(JSON.stringify(shelf))+')',sprites:safe(pictures),startup:safe(startup),project:safe(token)};
+ const values={players:safe(JSON.parse(read("config/players.json"))),calibration:safe(readSprites(root)),gale:seed('galebrook'),cross:seed('crossroads'),shelf:'JSON.parse('+safe(JSON.stringify(shelf))+')',sprites:safe(pictures),startup:safe(startup),project:safe(token)};
  const code=JSON.parse(read('src/order.json')).map(f=>read('src/'+f)).join('')
-  .replace(/@@(calibration|gale|cross|shelf|sprites|startup|project)@@/g,(_,name)=>values[name]);
+  .replace(/@@(players|calibration|gale|cross|shelf|sprites|startup|project)@@/g,(_,name)=>values[name]);
  new (require('node:vm').Script)(code);
  let html=read('src/layout.html');
  if(token)html=html.replace("connect-src 'none'","connect-src 'self'");

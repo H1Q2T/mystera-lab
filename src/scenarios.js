@@ -52,10 +52,10 @@ function makeScene(i){
  if(i===8){
   terrain=new Map(crossLayout.terrain);wall=new Set(crossLayout.blocks);
   floors=new Map(crossLayout.floors);stacks=new Map(structuredClone(crossLayout.stacks));
-  Object.assign(ps[0],{x:24,y:29,face:1});Object.assign(ps[1],{x:28,y:29,face:3,auto:0});setWeapon(ps[0],482)
+  Object.assign(ps[0],{x:24,y:29,face:1});Object.assign(ps[1],{x:28,y:29,face:3,auto:0});setWeapon(ps[0],ps[0].build?507:482)
  }else if(i===15){
   let [p,q]=ps;Object.assign(p,{x:8,y:4,face:3});Object.assign(q,{x:6,y:3,face:1,auto:0});
-  ps.push(character(2,13,7,1,0),character(3,8,1,1,0));
+  ps.push(character(2,13,7,1,0,false),character(3,8,1,1,0,false));
   for(let t of ps.slice(1))t.hp=t.max=1000;
   setWeapon(p,793);$('showRange').checked=true
  }else if(i>=9){

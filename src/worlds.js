@@ -202,24 +202,10 @@ function bindWorld(){
  }
 }
 let tabFull=false,backdropURL='';
-function mountVideo(){
- let panel=$('reviewVideo'),v=$('lastTake');
- $('reviewClip').onclick=()=>{
-  if(!lastVideo)return;
-  play(false);Client.blur();
-  $('clipBackup').href=lastVideo;$('clipBackup').download=$('clip').download;
-  v.src=lastVideo;panel.showModal();v.play().catch(()=>{})
- };
- $('clipClose').onclick=()=>panel.close();
- panel.onclose=()=>{v.pause();v.removeAttribute('src');v.load();focusArena()};
- $('slowReview').onchange=()=>{v.playbackRate=+$('slowReview').value};
- v.onloadedmetadata=()=>{v.playbackRate=+$('slowReview').value};
- $('capture').title=$('capture').disabled?$('capture').title:'Record the selected area without audio (K)'
-}
 function setBackdrop(src){
  if(backdropURL)URL.revokeObjectURL(backdropURL);
  backdropURL=src;
- let art=$('recordBackdrop');if(!art.dataset.original)art.dataset.original=art.src;art.src=src||art.dataset.original;
+
  $('shell').classList.toggle('hasBackdrop',!!src);
  $('shell').style.setProperty('--backdrop',src?'url("'+src+'")':'')
 }

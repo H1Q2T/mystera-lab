@@ -1,10 +1,10 @@
 # Mystera Lab
 
-A local simulator for testing movement, combat and map layouts using supplied client material. The page has no game server connection. Captures are labeled simulations. Keep this project private unless you have permission to redistribute the source and artwork.
+A local simulator for testing movement, combat and map layouts using supplied client material. The page has no game server connection. Keep this project private unless you have permission to redistribute the source and artwork.
 
 ## Windows quick start
 
-Install Node.js 22 or later once. Open your local checkout of the private repository. Double-click **Start Lab.cmd**. It builds the standalone page, starts a local project session and opens your browser. Keep its window open while working. To produce just the standalone HTML, double-click **Build Lab.cmd**. It opens the dist folder when finished.
+Install Node.js 22 or later once. Open your local checkout. Double-click **Start Lab.cmd**. It builds the standalone page, starts a local project session and opens your browser. Keep its window open while working. To produce just the standalone HTML, double-click **Build Lab.cmd**. It opens the dist folder when finished.
 
 **World maps → Save to project** writes the current layout to maps/. **Set startup** makes a selected snapshot open by default. In GitHub Desktop, commit the map files and maps/STARTUP, then push. If you're working from the source ZIP, extract it first. To push to the private repo, use a checkout with the private remote configured.
 
@@ -19,12 +19,13 @@ For a standalone build, use npm run build or ./build.sh. Open dist/Mystera-Clien
     npm install --ignore-scripts
     npm test
 
-The tests use a mock DOM and native canvas. They exercise game logic and rendering. Check native dialogs, pointer events and video recording separately in a browser. Generated PNGs are in test-output. The GitHub Actions workflow runs the same suite.
+The tests use a mock DOM and native canvas. They exercise game logic and rendering. Check native dialogs and pointer events separately in a browser. Generated PNGs are in test-output. The GitHub Actions workflow runs the same suite.
 
 ## Using the lab
 
-- V switches between Lab and Game. F2 or Menu opens Game controls. K toggles recording in Game.
-- Character opens player settings. The hammer opens recipes with existing lab item and placement actions. Click the chat icon or press C to cycle channels. Enter opens local chat. Channels are visual and do not send messages.
+- Press V to switch between Lab and Game. Both views share the same fight. The toolbar gives access to the lab, playback, scale and fullscreen. The recorder, frame exporter and clip review have been removed. Combat traces, map exports and the map capture tool still work.
+- Press I for Character, M for Menu and B for the recipe catalog. Click the myst total for Upgrades. Character also opens Skills, Reincarnation, Commands, Quests and Appearance. Use the Creeper option in a target’s player settings to test Skilled Hunter.
+- Press Enter to chat and C to cycle channels. Try /who, /commands, /pvp, /mystcost, /t Ember hello or /swap 1 7. Tribe and party use the team. Whispers, ignores and friend lists are local to the fighters. Reports and purchases are disabled. The volume sliders store preferences only.
 - Use Edit map to place a door, gate, bed, training dummy, bloomery or bellows. Leave editing before testing Action. Hold the D-pad to move during play. When paused, tap for one movement request.
 - Face a gate and press Space or tap Action. The player immediately occupies the doorway. The door returns when the tile is vacated. The team at placement represents the tribe. On maps without ownership records, the first player owns the gates. Press Save start to preserve a setup for replay, or export the map JSON to transfer it.
 - Bellows check for an adjacent bloomery to the north, east, south and west in that order. Action logs the linked bloomery and displays heat feedback. No smelting rates are assumed.
@@ -62,11 +63,23 @@ Select an unencrypted .xlsx workbook in Map transfer, then choose a worksheet. C
 
 Paint floors and structures in either order. The first erase reveals the floor, the second clears it. Erase floor only keeps the structure. Stone uses terrain 1 and wood uses terrain 526. Vertical wall seams use provisional item sprites 931 and 916.
 
+## Player builds and combat
+
+Fresh practice fighters start at level 200 with 50,000,000 myst, all 12 traits, 37 skills set to 100 and all eight spells at the highest supported tiers. The default weapon is a +3 Steel Sword, or a +3 Short Bow for the first Crossroads player. Two-handed weapons suppress the shield. The HUD shows up to six slots. Use /swap 1 7 or /swap 1 8 to put Frostbite or Firewall on Q. The Lab bar can also trigger all eight spells.
+
+Use **Players → Edit → Equipment, upgrades & combat** to compare gear, ranks, skill levels, enchantments and individual rune stacks. **Max fighter** applies the new defaults to an old roster. **Bare fighter** sets a level 60 baseline. Click **Apply** to keep changes. Saved setups and the original packet examples retain their own values. Use **Save setup** to make an in-fight change such as an upgrade purchase part of the reset state.
+
+Ten upgrades have documented caps. Three have no confirmed limit, so the editable starting ranks are Pack Rat 20, Vitality 30 and Ascension 28. Their controls stop at the last priced row in the reference. Equip-level requirements are advisory in the lab. Five items lack a confirmed sprite and still contribute stats. Inventory weight counts known items only.
+
+The default fighter has 25 Glowing stacks. In this model that bypasses all armor. Reduce Glowing when testing armor and keep in mind that shield blocks are independent. Reset restarts the seeded damage rolls. Check the combat trace for misses, penetration, blocks and criticals. **Fight assumptions** affects the whole session. Damage order, hit bounds, timing, terrain modifiers and status behavior still need direct measurements. Tier 3 Dash and Whirlwind use the observed 2 and 5 second timers, overriding the 3 seconds listed for each in the reference.
+
+The source tables, uncertainties and citations are in config/players.json and the editor's **Data JSON** download. They include reference data beyond the combat model. There is no live progression service, crafting economy or complete food simulation. The UI uses a local Canvas adapter and approximate glyph spacing for the myst counter.
+
 ## Implementation notes
 
 The builder joins the files listed in src/order.json in order, preserving shared scope and the client closure. Edit the sources, then rebuild. Avoid editing generated HTML. The manifest lists the 237 supplied PNG files. The two WebP assets are embedded separately.
 
-- src/hud.js, src/input.js and src/capture.js handle controls and presentation.
+- src/hud.js, src/input.js, src/chat.js, src/panels.js and src/views.js handle controls and presentation.
 - src/structures.js defines models, ownership, interactions and draw layers. Positions outside the map use terrain 16. Unobserved cells within partial maps retain their own shading.
 - src/map-editor.js, src/profiles.js and src/worlds.js handle maps and persistence.
 - src/combat.js and src/effects.js handle the combat model and particle effects.

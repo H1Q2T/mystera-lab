@@ -9,7 +9,7 @@ console.log('PASS standalone rebuild restores a pinned project map without brows
 assert.equal(Client.getButton(player(),0).spr,777);
 assert.equal(rule(player(),0).cd,2000);
 assert.equal(rule(player(),0).fx,-451);
-assert.equal(rule(player(),8).cd,1100);
+assert.equal(rule(player(),8).cd,1000);
 assert.equal(rule(player(),4).fx,0);
 assert.equal(activeProfile['5-3'],undefined);
 assert.equal(activeProfile['5-4'].icon,900);

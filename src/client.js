@@ -61,7 +61,7 @@ function clearInterval(t){timers.delete(t)}
 function advance(t){let end=1000000+t;for(let timer of [...timers])while(timers.has(timer)&&timer.at<=end){now=timer.at;timer.at+=timer.dt;timer.f()}now=end}
 const window={addEventListener(){}},input_field={hasFocus:false},editing=false,playSound=()=>{},sound={},has_focus=1,path='',vt='',hero_x=224,hero_y=224;
 let MAP_WIDTH,MAP_HEIGHT,cur_wall=0,mobs,monster=[],mob_ref={},effects,effect_dict={},master_container={},object_container,player_container,hover_container,effect_container,anim1_container,anim2_container,debug_obj,ui_container,static_container,items,tiles,target=new Node2(),ph_pickup,ph_action,mainTarget;
-let keyTab={},edges,get_edge,tile_sprite,hp_status,exp_status,hunger_status,skill_status,last_status;const pos2tile=(x,y)=>inside(x,y)?idOf(x,y):-1;function append(t){info(t.replace(/^<[^>]+>/,'').replaceAll('\n',' · '))}
+let keyTab={},edges,get_edge,tile_sprite,hp_status,exp_status,hunger_status,skill_status,last_status;const pos2tile=(x,y)=>inside(x,y)?idOf(x,y):-1;function append(t){chatNotice(t);info(t.replace(/^<[^>]+>/,'').replaceAll('\n',' · '))}
 let inbounds,getkey,occupied,update_container,build_doll,do_player_title;
 let touching=0,touchx=0,touchy=0,item_length=15,item_page=0,drop_amt='all',drag,inv=[],zCompare=(a,b)=>a.z-b.z;
 const info_pane={set_info:o=>{if(o?.id)mark(o.id);else if(o?.slot!=null)inspectSlot(o.slot+item_page*15)}};
@@ -120,8 +120,8 @@ function assets(){
  for(let i=1;i<=148;i++)monster[i]=jv.spritesheet('data/monsters/'+i+'.png',24,32);
  dolls.clear()
 }
-function sheet(p){
- let s=skins[p.id]||autoLook(),nums=[parseInt(s.body?.slice(1))||1,parseInt(s.coat?.slice(1))||0,parseInt((s.clothColor||(s.tint?col(p):'#ffffff')).slice(1),16),parseInt(s.hair?.slice(1))||0,parseInt((s.hairColor||'#a9774f').slice(1),16),parseInt((s.eyeColor||'#638ca0').slice(1),16)],k=nums.join('.');
+function sheet(p,s=skins[p.id]||autoLook()){
+ let nums=[parseInt(s.body?.slice(1))||1,parseInt(s.coat?.slice(1))||0,parseInt((s.clothColor||(s.tint?col(p):'#ffffff')).slice(1),16),parseInt(s.hair?.slice(1))||0,parseInt((s.hairColor||'#a9774f').slice(1),16),parseInt((s.eyeColor||'#638ca0').slice(1),16)],k=nums.join('.');
  if(!dolls.has(k)){if(dolls.size>60)dolls.clear();dolls.set(k,build_doll(...nums))}return dolls.get(k)
 }
 function tex(p,d,f){let s=skins[p.id]||{};return (monster[+s.suit]||sheet(p))[f][d]}
@@ -140,7 +140,7 @@ function populate(){
  actors.clear();mobs=jv.Shelf.create('sm');hover_container=new Node2();player_container=new Node2();me=chosen;target.visible=false;target.id=me;
  for(let p of ps){
  let s=skins[p.id]||{},mob=jv.Entity.create();
- Object.assign(mob,{id:p.id,x:p.x,y:p.y,dir:p.face,fromx:p.x,fromy:p.y,speed:p.pace,cur_speed:p.pace,frame:1,name:p.name,body:1,sprite:monster[+s.suit]?+s.suit:-1,level:p.level||1,tribe:'',title_color:parseInt(col(p).slice(1),16)});
+ Object.assign(mob,{id:p.id,x:p.x,y:p.y,dir:p.face,fromx:p.x,fromy:p.y,speed:p.pace,cur_speed:p.pace,frame:1,name:p.name,body:1,sprite:monster[+s.suit]?+s.suit:-1,level:p.level??1,tribe:p.tribe||'',title_color:parseInt((s.nameColor||col(p)).slice(1),16)});
  showMob(mob,[{sheet:sheet(p)}],{tpl:0});mob.chat_sprite=new Node2();mob.chat_sprite.visible=false;mob.update_pos();pose(mob);if(p.hp)mobs.add(mob);actors.set(p.id,mob)
  }
  myself=actors.get(me);update_container()
@@ -162,6 +162,7 @@ function reset(){
  skill_status=jv.StatusBar.create('Exploration',3381759);skill_status.set(0);skill_status.alpha=0;skill_status.x=400;skill_status.y=24;last_status=null;makeBag();jv.inv_button=buttonBag;setActor(chosen)
 }
 function setActor(id){
+ dismissPanel();cancelChat();chatScroll=0;jv.lastBalance=jv.upgrade_current=Math.floor(player().myst);jv.gainUntil=0;jv.countStep=0;
  item_page=0;me=id;myself=actors.get(me);jv.ability=abilityBank.get(me)?.btns||[];if(!myself)return;ph_action.gfx.tint=0xffffff;jv.action_button.tint=jv.color_base;ph_action.clear_item();ph_action.draw_item();
  for(let k of moves)k.isDown=false;keysHeld.clear();keyCtrl.isDown=keySpace.isDown=keyShift.isDown=false;space_toggle=action=0;dest=-1;
  mark(player().lockOn);latchHit=clock;skill_status.alpha=0;xp.title.alpha=1;last_status=null;update_container();bagOpen=false;refreshBag()
@@ -196,10 +197,14 @@ function refreshBag(){
 function inspectSlot(i){focusSlot=i;let item=bagFor(player())[i];if(item)info(item.name+' × '+item.qty+' · double click to use. Right click to drop.')}
 function useItem(i){let p=player(),bag=bagFor(p),o=bag[i];record('use slot',p,{slot:i});if(!o||!p.hp)return;
  if(strict()){log(p,'requested '+o.name+' · no server response.');return}
- if(o.heal){let old=p.hp;p.hp=Math.min(p.max,p.hp+o.heal);if(--o.qty<=0)bag[i]=null;updateBar(p,old);log(p,'used '+o.name+' · +'+(p.hp-old)+' HP.')}
+ const used=useRemedy(p,o);
+ if(used!=null){if(!used)return;if(--o.qty<=0)bag[i]=null}
+ else if(o.heal){let old=p.hp;p.hp=Math.min(p.max,p.hp+o.heal);if(--o.qty<=0)bag[i]=null;updateBar(p,old);log(p,'used '+o.name+' · +'+(p.hp-old)+' HP.')}
  else if(isWeapon(o.spr)){setWeapon(p,o.equip?0:o.spr,i);log(p,(o.equip?"equipped ":"unequipped ")+o.name+".")}
+ else if(p.build&&gearBySprite.has(o.spr))togglePiece(p,o);
  else if(/(shield|armor|coat|robe|mail|ring|cape|band|jacket|cloak|tunic|buckler|amulet|scarf|charm)$/i.test(o.name)){o.equip=!o.equip;log(p,(o.equip?'equipped ':'unequipped ')+o.name+'.')}else log(p,o.name+' · no use effect in this model.');refreshBag();refresh()}
-function dropItem(i){let p=player(),b=bagFor(p),item=b[i];if(!item)return;record('drop',p,{slot:i});if(strict())return;loose.push({...item,x:p.x,y:p.y,equip:false});b[i]=null;refreshBag();log(p,'dropped '+item.name+'.')}
+function dropItem(i){let p=player(),b=bagFor(p),item=b[i];if(!item)return;record('drop',p,{slot:i});if(strict())return;if(item.equip&&p.build&&gearBySprite.has(item.spr))togglePiece(p,item);
+ loose.push({...item,x:p.x,y:p.y,equip:false});b[i]=null;if(p.build)bagLoadout(p);refreshBag();log(p,'dropped '+item.name+'.')}
 function pickup(){let p=player(),b=bagFor(p),i=loose.findIndex(o=>o.x===p.x&&o.y===p.y),slot=b.findIndex(o=>!o);record('pickup',p);if(strict())return;
  if(i<0||slot<0)return log(p,i<0?'has nothing to pick up.':'has a full pack.');b[slot]=loose.splice(i,1)[0];log(p,'picked up '+b[slot].name+'.');refreshBag()}
 function press(i,p=player()){
@@ -220,8 +225,8 @@ function move(p,d,turn=false){
  if(turn){if(p.id===me){let old=keyCtrl.isDown;keyCtrl.isDown=true;e.move(x,y);keyCtrl.isDown=old}else e.dir=d;p.face=d;pose(e);return true}
  e.dir=p.face=d;pose(e);
  if(e.id!==me&&(block(x,y,p)||on(x,y)))return false;
- e.last_check=now;e.cur_speed=p.pace*(p.slow>clock?(p.slowFactor||2):1);e.move(x,y);p.x=e.x;p.y=e.y;p.face=e.dir;
- if(p.x===x&&p.y===y){p.walk=clock+e.cur_speed;return true}return false
+ e.last_check=now;e.cur_speed=stepDuration(p);e.move(x,y);p.x=e.x;p.y=e.y;p.face=e.dir;
+ if(p.x===x&&p.y===y){if(p.build)p.build.steps++;p.walk=clock+e.cur_speed;return true}return false
 }
 function position(p,x,y,d,s){
  let e=actors.get(p.id);if(!e)return;let msg={id:p.id,x,y,d,s};
@@ -232,8 +237,8 @@ function frameTick(){tickSkill();
  effects.process(f=>f.update());
  let p=player();for(let i=0;i<4;i++)moves[i].isDown=keysHeld.has(i)||padDir===i;
  for(let q of ps){if(!q.hp)continue;let e=actors.get(q.id);
- if(q.x!==e.x||q.y!==e.y)syncMotion(e,q);e.dir=q.face;e.cur_speed=q.pace*(q.slow>clock?(q.slowFactor||2):1);
- let was=e.still();e.update();q.face=e.dir;q.x=e.x;q.y=e.y;if(was&&!e.still())q.walk=clock+e.cur_speed;
+ if(q.x!==e.x||q.y!==e.y)syncMotion(e,q);e.dir=q.face;e.cur_speed=stepDuration(q);
+ let was=e.still(),ox=q.x,oy=q.y;e.update();if(q.build&&(ox!==e.x||oy!==e.y))q.build.steps++;q.face=e.dir;q.x=e.x;q.y=e.y;if(was&&!e.still())q.walk=clock+e.cur_speed;
  }
  if(action&&(keySpace.isDown||space_toggle)&&p.hp&&!strict()&&clock>=latchHit&&clock>=p.cd[8]){
   // Recheck failed ranged attempts without spending the attack interval.

@@ -28,8 +28,8 @@ render(performance.now());fs.writeFileSync('test-output/workshop.png',canvas.toB
 console.log('PASS clear gate axis on re-opening vertically, linked bellows, composite sprites');
 let cv=document.createElement('canvas'),g=cv.getContext('2d');g.translate(32,0);ground(g,-1,0);assert.deepEqual([...g.getImageData(14,14,1,1).data],[0,0,0,255]);
 console.log('PASS black map edge');
-tap(20,19);tap(74,14);assert($('compose').open);assert.equal($('channel').textContent,'global');$('compose').close();
-tap(628,16);assert($('editor').open);$('editor').close();tap(680,17);assert($('toolsMenu').open);$('toolsMenu').close();
+tap(20,19);tap(74,14);assert(Client.typing());$('talkInput').value='test';$('talkInput').onkeydown({key:'Enter',preventDefault(){}});assert.equal(traces.at(-1).packet.data,'/b test');assert(!Client.typing());
+tap(628,16);assert.equal(Client.panelName(),'stat');Client.dismissPanel();tap(680,17);assert.equal(Client.panelName(),'menu');Client.dismissPanel();
 tap(631,245);assert($('catalog').open);assert.equal($('category').value,'recipes');$('catalog').close();
 assert(Client.hudDown(48,324));assert.equal(p.face,3);Client.hudUp(48,324);
 console.log('PASS HUD chat cycle, Character, Menu, Craft and D-pad');
